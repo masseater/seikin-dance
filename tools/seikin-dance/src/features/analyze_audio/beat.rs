@@ -1,4 +1,4 @@
-use crate::audio::{HOP, SAMPLE_RATE, decibels, mel, power_spectrogram};
+use super::audio::{HOP, SAMPLE_RATE, decibels, mel, power_spectrogram};
 
 const ONSET_BANDS: usize = 128;
 const TOP_DB: f64 = 80.0;

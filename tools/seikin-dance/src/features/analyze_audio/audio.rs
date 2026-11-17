@@ -5,9 +5,9 @@ use anyhow::{Result, ensure};
 use realfft::RealFftPlanner;
 use realfft::num_complex::Complex;
 
-use crate::beat::beats;
-use crate::video::decode;
-use crate::{FPS, START};
+use super::beat::beats;
+use crate::entities::clip::decode;
+use crate::shared::config::{FPS, START};
 
 pub(crate) const SAMPLE_RATE: usize = 22050;
 pub(crate) const HOP: usize = SAMPLE_RATE / FPS;

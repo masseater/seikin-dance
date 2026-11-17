@@ -9,8 +9,8 @@ use sha2::{Digest, Sha256};
 use tiny_http::{Header, Method, Request, Response, Server};
 use ureq::tls::{RootCerts, TlsConfig};
 
-use crate::video::{Clip, PIXELS};
-use crate::{FPS, HEIGHT, WIDTH};
+use crate::entities::clip::{Clip, PIXELS};
+use crate::shared::config::{FPS, HEIGHT, WIDTH};
 
 const PAGE: &str = include_str!("landmark.html");
 const MODEL_URL: &str = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task";
@@ -264,7 +264,7 @@ pub(crate) fn cached(root: &Path, source: &Path, clip: &Clip) -> Result<Poses> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::video::decode;
+    use crate::entities::clip::decode;
 
     const SAMPLED: usize = 30;
     const DANCE: &str = "../../apps/portfolio/public/seikin-techniques/dance.mp4";

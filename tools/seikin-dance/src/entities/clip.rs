@@ -4,7 +4,7 @@ use std::process::{Command, Stdio};
 
 use anyhow::{Context, Result, ensure};
 
-use crate::{END, FPS, HEIGHT, START, WIDTH};
+use crate::shared::config::{END, FPS, HEIGHT, START, WIDTH};
 
 pub(crate) const PIXELS: usize = WIDTH * HEIGHT;
 const CHANNELS: usize = 3;
