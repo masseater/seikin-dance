@@ -1,7 +1,7 @@
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 
-use crate::shared::config::{HEIGHT, WIDTH};
+use crate::config::{HEIGHT, WIDTH};
 
 const CHANNELS: usize = 3;
 const FAR: f32 = 1e6;
@@ -168,7 +168,7 @@ pub(crate) fn telea(colors: &mut [u8], holes: &[u8], radius: usize) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::entities::clip::PIXELS;
+    use crate::clip::PIXELS;
 
     fn ramp() -> Vec<u8> {
         (0..PIXELS)

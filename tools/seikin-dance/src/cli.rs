@@ -4,9 +4,9 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, ensure};
 use serde_json::json;
 
-use crate::entities::clip;
-use crate::features::{analyze_audio, draw_history, paint_plate, track_poses};
-use crate::shared::config::{FPS, HEIGHT, WIDTH};
+use crate::clip;
+use crate::config::{FPS, HEIGHT, WIDTH};
+use crate::{analyze_audio, draw_history, paint_plate, track_poses};
 
 const PUBLIC: &str = "apps/portfolio/public/seikin-techniques";
 const TRACK: &str = "apps/portfolio/src/features/dance-stage/model/generated/track.json";

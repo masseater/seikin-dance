@@ -1,8 +1,8 @@
 use anyhow::{Result, anyhow};
 use jpeg_encoder::{ColorType, Encoder};
 
-use crate::entities::clip::{Clip, PIXELS};
-use crate::shared::config::{HEIGHT, WIDTH};
+use crate::clip::{Clip, PIXELS};
+use crate::config::{HEIGHT, WIDTH};
 
 const STEP: usize = 2;
 const TILE_WIDTH: usize = 160;

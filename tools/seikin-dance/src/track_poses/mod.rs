@@ -9,8 +9,8 @@ use sha2::{Digest, Sha256};
 use tiny_http::{Header, Method, Request, Response, Server};
 use ureq::tls::{RootCerts, TlsConfig};
 
-use crate::entities::clip::{Clip, PIXELS};
-use crate::shared::config::{FPS, HEIGHT, WIDTH};
+use crate::clip::{Clip, PIXELS};
+use crate::config::{FPS, HEIGHT, WIDTH};
 
 const PAGE: &str = include_str!("landmark.html");
 const MODEL_URL: &str = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task";
@@ -18,8 +18,6 @@ const MODEL_SHA256: &str = "64437af838a65d18e5ba7a0d39b465540069bc8aae8308de3e31
 const MODEL_LIMIT: u64 = 1 << 26;
 const VISION: &str = "node_modules/@mediapipe/tasks-vision";
 const VISION_ROUTE: &str = "/vision/";
-const FRAME_ROUTE: &str = "/frame/";
-const RESULT_ROUTE: &str = "/result/";
 const POSE_HEADER: &str = "x-pose";
 const SILENCE: Duration = Duration::from_mins(3);
 const KEY_LENGTH: usize = 16;
@@ -154,10 +152,6 @@ struct Session<'a> {
 
 impl Session<'_> {
     fn get(&self, url: &str) -> Result<Response<std::io::Cursor<Vec<u8>>>> {
-        if let Some(index) = url.strip_prefix(FRAME_ROUTE) {
-            let frame = self.clip.frame(index.parse()?);
-            return Ok(typed(rgba(frame), "application/octet-stream"));
-        }
         if let Some(path) = url.strip_prefix(VISION_ROUTE) {
             ensure!(!path.contains(".."), "{path} は読めない");
             let body = fs::read(self.root.join(VISION).join(path))
@@ -166,6 +160,10 @@ impl Session<'_> {
         }
         match url {
             "/" => Ok(typed(PAGE.into(), "text/html")),
+            "/frame" => {
+                let frame = self.clip.frame(self.poses.marks.len());
+                Ok(typed(rgba(frame), "application/octet-stream"))
+            }
             "/model" => Ok(typed(self.model.clone(), "application/octet-stream")),
             "/config" => {
                 let count = self.clip.count;
@@ -181,16 +179,12 @@ impl Session<'_> {
         let mut body = Vec::new();
         request.as_reader().read_to_end(&mut body)?;
         let url = request.url().to_owned();
-        if let Some(index) = url.strip_prefix(RESULT_ROUTE) {
-            ensure!(
-                index.parse::<usize>()? == self.poses.marks.len(),
-                "結果の順番が合わない"
-            );
-            self.poses.marks.push(marks(request)?);
-            self.poses.masks.extend(mask(&body)?);
-            return Ok(false);
-        }
         match url.as_str() {
+            "/result" => {
+                self.poses.marks.push(marks(request)?);
+                self.poses.masks.extend(mask(&body)?);
+                Ok(false)
+            }
             "/done" => Ok(true),
             "/error" => bail!("ページが失敗した: {}", String::from_utf8_lossy(&body)),
             _ => bail!("{url} は無い"),
@@ -264,7 +258,7 @@ pub(crate) fn cached(root: &Path, source: &Path, clip: &Clip) -> Result<Poses> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::entities::clip::decode;
+    use crate::clip::decode;
 
     const SAMPLED: usize = 30;
     const DANCE: &str = "../../apps/portfolio/public/seikin-techniques/dance.mp4";

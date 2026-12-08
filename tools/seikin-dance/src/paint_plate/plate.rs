@@ -1,8 +1,8 @@
 use rayon::prelude::*;
 
 use super::inpaint::telea;
-use crate::entities::clip::{Clip, PIXELS};
-use crate::shared::config::{HEIGHT, WIDTH};
+use crate::clip::{Clip, PIXELS};
+use crate::config::{HEIGHT, WIDTH};
 
 const STEP: usize = 3;
 const PERSON_KERNEL: usize = 61;
