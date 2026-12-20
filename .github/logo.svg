@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Seikin Dance">
+  <rect width="128" height="128" rx="28" fill="#d9482b"/>
+  <g fill="none" stroke="#fff3df" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M64 42V74"/>
+    <path d="M64 47L88 38L100 18"/>
+    <path d="M64 47L44 60L28 74"/>
+    <path d="M64 74L82 92L76 114"/>
+    <path d="M64 74L46 88L26 96"/>
+  </g>
+  <circle cx="64" cy="28" r="11" fill="#fff3df"/>
+  <g fill="#d9482b" stroke="#fff3df" stroke-width="3.5">
+    <circle cx="88" cy="38" r="4.5"/>
+    <circle cx="100" cy="18" r="4.5"/>
+    <circle cx="44" cy="60" r="4.5"/>
+    <circle cx="28" cy="74" r="4.5"/>
+    <circle cx="64" cy="74" r="4.5"/>
+    <circle cx="82" cy="92" r="4.5"/>
+    <circle cx="76" cy="114" r="4.5"/>
+    <circle cx="46" cy="88" r="4.5"/>
+    <circle cx="26" cy="96" r="4.5"/>
+  </g>
+</svg>
