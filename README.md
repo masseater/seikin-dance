@@ -1,7 +1,18 @@
 # Seikin Dance
 
-![Seikin Dance のロゴ](.github/logo.svg)
+![Seikin Dance logo](.github/logo.svg)
 
-セイキンダンスの元動画から、[masseater.dev](https://masseater.dev) のセイキンダンスのページが再生する動画・姿勢・音の 3 つのデータを作るツールである。元動画は他人の作品のため、このリポジトリには試験用に先頭 1 秒だけを置き、全編は手元の動画を渡して生成する。
+Cuts the source video of Seikin Dance, tracks the dancer's pose in every frame and writes the three files that the Seikin Dance page of [masseater.dev](https://masseater.dev) plays: `dance.mp4`, `history.jpg` and `track.json`. The source video is somebody else's work, so this repository keeps only its first second for tests; to generate the files, give it your own copy of the whole video.
 
-生成に必要なものと手順は、ツールのディレクトリにある README.md に書いてある。
+## Usage
+
+You need [Rust](https://www.rust-lang.org/tools/install), [FFmpeg](https://ffmpeg.org/download.html), [Vite+](https://viteplus.dev) and a [Chrome](https://www.google.com/chrome/) that can run headless. Set `CHROME_PATH` to the Chrome binary when it is not `google-chrome` on your `PATH`.
+
+```sh
+vp install
+vp run -r generate path/to/source.mp4
+```
+
+The three files are written to `out/` in the directory of the tool. The first run downloads the [MediaPipe](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) pose model into `.cache/` and tracks every frame, which takes a while; later runs on the same video reuse the result. Without an argument, `generate` reads `.cache/source.mp4`.
+
+To check the pose tracking against the first second of the published video, run `cargo test` at the root of the repository.
