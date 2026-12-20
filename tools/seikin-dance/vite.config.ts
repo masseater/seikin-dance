@@ -5,10 +5,7 @@ import { defineConfig } from "vite-plus";
 const cache = {
   input: [
     ...(await cargoInputs({ directory: import.meta.dirname })),
-    {
-      pattern: "apps/portfolio/src/dance-stage/generated/track.json",
-      base: "workspace" as const,
-    },
+    { pattern: "fixtures/**", base: "package" as const },
   ],
   output: [],
 };

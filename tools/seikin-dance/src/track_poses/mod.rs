@@ -266,8 +266,8 @@ mod tests {
     use crate::clip::decode;
 
     const SAMPLED: usize = 30;
-    const DANCE: &str = "../../apps/portfolio/public/seikin-techniques/dance.mp4";
-    const TRACK: &str = "../../apps/portfolio/src/dance-stage/generated/track.json";
+    const DANCE: &str = "fixtures/dance.mp4";
+    const TRACK: &str = "fixtures/track.json";
 
     fn pane(left: usize, format: &str) -> Vec<u8> {
         let crop = format!("crop={WIDTH}:{HEIGHT}:{left}:0");
