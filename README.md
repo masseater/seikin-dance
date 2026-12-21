@@ -2,7 +2,7 @@
 
 ![Seikin Dance logo](.github/logo.svg)
 
-Cuts the source video of Seikin Dance, tracks the dancer's pose in every frame and writes the three files that the Seikin Dance page of [masseater.dev](https://masseater.dev) plays: `dance.mp4`, `history.jpg` and `track.json`. The source video is somebody else's work, so this repository keeps only its first second for tests; to generate the files, give it your own copy of the whole video.
+Cuts the source video of Seikin Dance, SEIKIN's [セイキンダンス元ネタ](https://www.youtube.com/watch?v=x56amusAl2I), tracks the dancer's pose in every frame and writes the three files that the page [Techniques recreated with Seikin Dance](https://masseater.dev/seikin-techniques) on masseater.dev plays: `dance.mp4`, `history.jpg` and `track.json`. The source video is somebody else's work, so this repository keeps only its first second for tests; to generate the files, give it your own copy of the whole video.
 
 ## Usage
 
