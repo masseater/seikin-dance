@@ -4,11 +4,11 @@ Follow `mstyle`, a skill in the `mstyle` plugin of [masseater/agent-plugins](git
 
 Each workspace has its own AGENTS.md describing it and the rules that apply only there. Read it before changing that workspace.
 
-This repository holds the tool that makes the video data and pose data of the Seikin Dance page of masseater.dev from its source video.
+This repository holds the catalog on masseater.dev that recreates expression techniques with the Seikin Dance video, and the tool that makes its video data and pose data from the source video.
 
 ## Tech stack
 
-The base stack is Rust, TypeScript 7, Effect and Vite+.
+The base stack is Rust, TypeScript 7, Effect, Plover, Alchemy, Cloudflare and Vite+.
 
 ## Commands
 
@@ -22,3 +22,4 @@ The base stack is Rust, TypeScript 7, Effect and Vite+.
 
 - Build every check of the repository into msch. Do not create checks anywhere else.
 - Do not write the owner's email address in this repository.
+- The `verify` workflow deploys the catalog on each push to main, after verify passes.
