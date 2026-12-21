@@ -7,9 +7,32 @@ const built = await repositoryConfig({
   usage: { endpoint: "https://telemetry.masseater.dev" },
   fallow: {
     production: true,
+    framework: [
+      {
+        name: "plover",
+        enablers: ["@r_masseater/plover"],
+        entryPointRole: "runtime",
+        entryPoints: ["src/**/*.server.ts"],
+        alwaysUsed: ["src/generated/plover.ts", "src/styles.css"],
+      },
+    ],
+    rules: {
+      "coverage-gaps": "off",
+    },
     typeAware: {
       apiEntryPoints: ["vite.config.ts"],
     },
+  },
+  comments: {
+    allow: [
+      { files: ["**/*.{frag,glsl,wgsl}"], field: "note" },
+      { files: ["**/*.{frag,glsl,wgsl}"], field: "pass" },
+      { files: ["**/*.{frag,glsl,wgsl}"], text: "pass:" },
+      { files: ["**/*.{frag,glsl,wgsl}"], field: "text" },
+      { files: ["**/*.{frag,glsl,wgsl}"], text: "text: 888888" },
+      { files: ["**/*.{frag,glsl,wgsl}"], field: "glyphs" },
+      { files: ["**/*.{frag,glsl,wgsl}"], field: "uses" },
+    ],
   },
   run: {
     remoteCache: "https://task-cache.masseater.dev/projects/seikin-dance",
