@@ -16,7 +16,6 @@ The base stack is Rust, TypeScript 7, Effect, Plover, Alchemy, Cloudflare and Vi
 - `vp run ci` runs verify and every test. The `verify` workflow runs it on each push to main; tests do not run before a push.
 - To run one test, run `vp test run <file>` in that package's directory.
 - After a change, run `vp test run --since-last-run` at the repository root to run only the tests the change affects.
-- Leave versions alone in a pull request. On each push to main, the `release` workflow runs `msch publish dispatch`, which starts the `publish` workflow for every workspace whose version is not out yet, and `msch publish propose`, which opens or updates the release pull request that raises the versions of the workspaces changed since their last release.
 
 ## Rules
 
