@@ -5,6 +5,6 @@ export const BASE_PATH = "/seikin-techniques";
 
 /** @hime5 seikin-techniques.site.site */
 export const site = {
-  url: `${portfolio.url}${BASE_PATH}`,
+  url: `${portfolio().url}${BASE_PATH}`,
   name: "セイキンダンスで再現する表現技法",
 } as const;

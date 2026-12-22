@@ -1,7 +1,5 @@
 import { verbatim } from "@r_masseater/plover";
-import type { LocalizedText } from "@r_masseater/plover";
 import { Image as Picture, Link, Stack, Text } from "@r_masseater/plover/ui";
-import type { HtmlElement, ImagePriority } from "@r_masseater/plover/ui";
 import { Array as Arr, Hash, Match, Option, pipe } from "effect";
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
@@ -10,6 +8,10 @@ import { messages } from "#/messages.ts";
 import { creditOf } from "#/technique/credit.ts";
 import type { Example, WikiImage } from "#/technique/technique.ts";
 import { YouTubeLink } from "#/ui/index.ts";
+
+type LocalizedText = ReturnType<typeof verbatim>;
+
+type ImagePriority = NonNullable<Parameters<typeof Picture>[1]["priority"]>;
 
 /** @hime5 seikin-techniques.technique.technique-examples.image */
 type Image = Readonly<{ src: string; alt: string; width: number; height: number }>;
@@ -20,8 +22,9 @@ const ExternalLink = <Msg>({
   html,
   href,
   label,
-}: Readonly<{ html: Html.H<Msg>; href: string; label: LocalizedText }>): HtmlElement<Msg, "a"> =>
-  Link(html, { href, external: true }).children(label);
+}: Readonly<{ html: Html.H<Msg>; href: string; label: LocalizedText }>): ReturnType<
+  Html.H<Msg>["a"]["attr"]
+> => Link(html, { href, external: true }).children(label);
 
 const ExampleFigure = <Msg>({
   html,
@@ -33,7 +36,7 @@ const ExampleFigure = <Msg>({
   image: Image;
   caption: View.Children<Msg, never>;
   priority: ImagePriority;
-}>): HtmlElement<Msg, "figure"> =>
+}>): ReturnType<Html.H<Msg>["figure"]["attr"]> =>
   Stack(html.figure, { gap: "sm" }).children(
     Picture(html, {
       src: image.src,
@@ -57,7 +60,7 @@ const WikiFigure = <Msg>({
   label: string;
   image: WikiImage;
   priority: ImagePriority;
-}>): HtmlElement<Msg, "figure"> => {
+}>): ReturnType<Html.H<Msg>["figure"]["attr"]> => {
   const artist = creditOf(image);
   const parts = messages.rich("imageCaption", { label, artist, license: image.license });
   const fileOf = (name: string): string => {
@@ -139,7 +142,9 @@ const priorityOf =
 export const TechniqueExamples = <Msg>({
   html,
   examples,
-}: Readonly<{ html: Html.H<Msg>; examples: readonly Example[] }>): HtmlElement<Msg, "div"> =>
+}: Readonly<{ html: Html.H<Msg>; examples: readonly Example[] }>): ReturnType<
+  Html.H<Msg>["div"]["attr"]
+> =>
   Stack(html.div, { gap: "lg" }).children(
     pipe(
       examples,

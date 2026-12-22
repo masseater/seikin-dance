@@ -1,5 +1,4 @@
 import { Link, Text } from "@r_masseater/plover/ui";
-import type { HtmlElement } from "@r_masseater/plover/ui";
 import { Array as Arr, Option, pipe } from "effect";
 import type { Html } from "effect/ui/html";
 
@@ -7,7 +6,7 @@ import { danceSource } from "#/dance-stage/source.ts";
 import { messages } from "#/messages.ts";
 
 /** @stability experimental */
-export const DanceCredit = <Msg>(html: Html.H<Msg>): HtmlElement<Msg, "p"> =>
+export const DanceCredit = <Msg>(html: Html.H<Msg>): ReturnType<Html.H<Msg>["p"]["attr"]> =>
   Text(html.p, { size: "xs", quiet: true }).children(
     ...pipe(
       messages.rich("danceCredit", { performer: danceSource.performer, title: danceSource.title }),

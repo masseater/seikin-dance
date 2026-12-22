@@ -1,9 +1,11 @@
 import { verbatim } from "@r_masseater/plover";
-import type { PageHead } from "@r_masseater/plover";
+import type { pages } from "@r_masseater/plover";
 import { Array as Arr, Option, pipe } from "effect";
 
 import { messages } from "#/messages.ts";
 import type { Technique } from "#/technique/index.ts";
+
+type PageHead = ReturnType<ReturnType<typeof pages>["headOf"]>;
 
 const descriptionOf = (technique: Technique): string =>
   pipe(

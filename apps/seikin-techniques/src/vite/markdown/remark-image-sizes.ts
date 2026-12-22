@@ -1,5 +1,4 @@
 import { mapTree } from "@r_masseater/entry-markdown/remark-tree";
-import type { Transform } from "@r_masseater/entry-markdown/remark-tree";
 import type { Image, Root, RootContent } from "mdast";
 import type { Plugin } from "unified";
 
@@ -15,7 +14,7 @@ const sized = (image: Image): Image => {
   return { ...image, data: { ...image.data, hProperties: { width, height } } };
 };
 
-const withSize: Transform<RootContent, RootContent> = (node) => {
+const withSize = (node: RootContent): RootContent => {
   if (isImage(node)) {
     return sized(node);
   }

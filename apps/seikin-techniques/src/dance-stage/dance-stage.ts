@@ -1,7 +1,6 @@
 import { untilUnmount } from "@r_masseater/plover";
-import type { LocalizedText } from "@r_masseater/plover";
+import type { verbatim } from "@r_masseater/plover";
 import { Frame } from "@r_masseater/plover/ui";
-import type { HtmlElement } from "@r_masseater/plover/ui";
 import { Effect, Option, Schema } from "effect";
 import { constVoid } from "effect/Function";
 import { Mount } from "effect/ui";
@@ -10,6 +9,8 @@ import type { Html } from "effect/ui/html";
 import { parseEffect } from "#/dance-effect/index.ts";
 import { startStage } from "#/dance-stage/stage.ts";
 import { loadTrack } from "#/dance-stage/track.ts";
+
+type LocalizedText = ReturnType<typeof verbatim>;
 
 /** @hime5 seikin-techniques.dance-stage.width */
 const WIDTH = "960";
@@ -45,7 +46,7 @@ export const DanceStage = <Msg>({
   slug: string;
   source: string;
   label: LocalizedText;
-}>): HtmlElement<Msg, "div"> =>
+}>): ReturnType<Html.H<Msg>["div"]["attr"]> =>
   Frame(html.div.key(slug), { ratio: "video" })
     .onMount(PlayStage({ slug, source }))
     .children(html.canvas.attrs({ "aria-label": label, height: HEIGHT, width: WIDTH }));

@@ -1,4 +1,3 @@
-import { runMain } from "@r_masseater/node-repo/node-main";
 import {
   Array as Arr,
   Effect,
@@ -11,6 +10,7 @@ import {
   String as Str,
   pipe,
 } from "effect";
+import { Command } from "effect/cli";
 import type { Nodes } from "mdast";
 import remarkFrontmatter from "remark-frontmatter";
 import remarkGfm from "remark-gfm";
@@ -160,6 +160,8 @@ const program = Effect.gen(function* collectExamples() {
   );
 });
 
-export const runTechniqueExamples = (): void => {
-  program.pipe(Effect.scoped, runMain("technique-examples"));
-};
+/**
+ * @hime5 seikin-techniques.technique-examples-command.command
+ * @internal
+ */
+export const command = Command.make("technique-examples", {}, () => program.pipe(Effect.scoped));

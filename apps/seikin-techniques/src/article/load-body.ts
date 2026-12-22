@@ -1,4 +1,4 @@
-import { Access, Query } from "@r_masseater/plover";
+import { publicAccess, queryService } from "@r_masseater/plover";
 import { Effect, Option, Schema } from "effect";
 
 import { ArticleSchema } from "#/technique/index.ts";
@@ -6,8 +6,8 @@ import { ArticleSchema } from "#/technique/index.ts";
 import { findLoadedBody, preloadBody } from "./body.ts";
 
 /** @stability experimental */
-export class LoadBody extends Query.Service<LoadBody>()({
-  access: Access.public,
+export class LoadBody extends queryService<LoadBody>()({
+  access: publicAccess(),
   args: { article: ArticleSchema },
   success: Schema.Boolean,
   staleTime: "Infinity",

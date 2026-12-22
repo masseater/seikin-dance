@@ -1,7 +1,10 @@
-import type { Component } from "@r_masseater/entry-markdown/effect-ui";
-import type { ImagePriority } from "@r_masseater/plover/ui";
+import type { Image } from "@r_masseater/plover/ui";
 
 import { YouTubeLink } from "#/ui/index.ts";
+
+import type { Component } from "./markdown.ts";
+
+type ImagePriority = NonNullable<Parameters<typeof Image>[1]["priority"]>;
 
 /**
  * @hime5 seikin-techniques.article.you-tube.you-tube-props
