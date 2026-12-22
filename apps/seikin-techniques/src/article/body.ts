@@ -1,19 +1,19 @@
 import { bodyStore } from "@r_masseater/entry-markdown/body-store";
 import { markdownViews } from "@r_masseater/entry-markdown/effect-ui";
-import type { MarkdownModule } from "@r_masseater/entry-markdown/effect-ui";
 import type { Effect, Option } from "effect";
 import type { View } from "effect/ui";
 import type { Html } from "effect/ui/html";
 
 import type { Article } from "#/technique/index.ts";
 
+import type { MarkdownModule } from "./markdown.ts";
 import { YouTube } from "./you-tube.ts";
 
 /** @hime5 seikin-techniques.article.body.store */
 const store = bodyStore(() => import.meta.glob<MarkdownModule>("/content/*.md"));
 
 /** @hime5 seikin-techniques.article.body.components */
-const components = { ...markdownViews, YouTube };
+const components = { ...markdownViews(), YouTube };
 
 const pathOf = (article: Article): string => `/content/${article}.md`;
 

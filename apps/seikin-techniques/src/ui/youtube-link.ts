@@ -1,10 +1,11 @@
 import { verbatim } from "@r_masseater/plover";
 import { Frame, Icon, Image, Link, Overlay, Text, VisuallyHidden } from "@r_masseater/plover/ui";
-import type { HtmlElement, ImagePriority } from "@r_masseater/plover/ui";
 import type { Html } from "effect/ui/html";
 import { Play } from "lucide";
 
 import { messages } from "#/messages.ts";
+
+type ImagePriority = NonNullable<Parameters<typeof Image>[1]["priority"]>;
 
 const watchUrl = (id: string): string =>
   `https://www.youtube.com/watch?v=${encodeURIComponent(id)}`;
@@ -26,7 +27,7 @@ export const YouTubeLink = <Msg>({
   id: string;
   title: string;
   priority: ImagePriority;
-}>): HtmlElement<Msg, "a"> => {
+}>): ReturnType<Html.H<Msg>["a"]["attr"]> => {
   const caption = Text(Overlay(html.span, { at: "top", scrim: true }), { size: "sm" }).children(
     verbatim(title),
     VisuallyHidden(html.span).children(messages.text("newTabHint")),

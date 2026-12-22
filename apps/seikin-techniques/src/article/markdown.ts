@@ -1,0 +1,17 @@
+import type { drawChildren } from "@r_masseater/entry-markdown/effect-ui";
+
+type Child = Parameters<ReturnType<typeof drawChildren>>[0];
+
+type Drawn = Extract<Child, (...args: never) => unknown>;
+
+/** @stability experimental */
+export type Component<Input> = (props: Input) => Drawn;
+
+/**
+ * @hime5 seikin-techniques.article.markdown.markdown-module
+ * @stability experimental
+ */
+export type MarkdownModule = Readonly<{
+  default: (props: Readonly<{ components: Readonly<Record<string, Component<never>>> }>) => Drawn;
+  tableOfContents?: unknown;
+}>;

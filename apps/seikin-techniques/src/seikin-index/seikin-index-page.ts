@@ -1,6 +1,5 @@
 import { verbatim } from "@r_masseater/plover";
 import { Cluster, Heading, Link, Page, Section, Stack, Text } from "@r_masseater/plover/ui";
-import type { HeadingElement, HtmlElement } from "@r_masseater/plover/ui";
 import { Array as Arr, pipe, Schema } from "effect";
 import { Html } from "effect/ui/html";
 
@@ -14,7 +13,7 @@ import type { Article, Technique } from "#/technique/index.ts";
 const TechniqueItem = <Msg>({
   html,
   technique,
-}: Readonly<{ html: Html.H<Msg>; technique: Technique }>): HtmlElement<Msg, "li"> =>
+}: Readonly<{ html: Html.H<Msg>; technique: Technique }>): ReturnType<Html.H<Msg>["li"]["attr"]> =>
   html.li
     .key(technique.slug)
     .children(
@@ -26,14 +25,16 @@ const TechniqueItem = <Msg>({
 const TechniqueGroup = <Msg>({
   html,
   group,
-}: Readonly<{ html: Html.H<Msg>; group: Group }>): HtmlElement<Msg, "div"> => {
+}: Readonly<{ html: Html.H<Msg>; group: Group }>): ReturnType<Html.H<Msg>["div"]["attr"]> => {
   const heading = Heading(html, { level: 3, size: "xs" });
   const items = pipe(
     group.techniques,
     Arr.map((technique) => TechniqueItem({ html, technique })),
   );
   return Stack(html.div.key(group.name), { gap: "sm" }).children(
-    Text<HeadingElement<Msg>>(heading, { quiet: true }).children(verbatim(group.name)),
+    Text<ReturnType<Html.H<Msg>["h1" | "h2" | "h3" | "h4" | "h5" | "h6"]["attr"]>>(heading, {
+      quiet: true,
+    }).children(verbatim(group.name)),
     Cluster(html.ul, { gap: "md" }).children(items),
   );
 };
@@ -41,7 +42,9 @@ const TechniqueGroup = <Msg>({
 const ArticleSection = <Msg>({
   html,
   article,
-}: Readonly<{ html: Html.H<Msg>; article: Article }>): HtmlElement<Msg, "section"> => {
+}: Readonly<{ html: Html.H<Msg>; article: Article }>): ReturnType<
+  Html.H<Msg>["section"]["attr"]
+> => {
   const link = Link(html, { href: articlePath(article), quiet: true }).children(
     verbatim(articleTitles[article]),
   );
@@ -54,7 +57,7 @@ const ArticleSection = <Msg>({
   );
 };
 
-const seikinIndexView = <Msg>(html: Html.H<Msg>): HtmlElement<Msg, "div"> => {
+const seikinIndexView = <Msg>(html: Html.H<Msg>): ReturnType<Html.H<Msg>["div"]["attr"]> => {
   const title = Heading(html, { level: 1, size: "xl" }).children(messages.text("collectionTitle"));
   return Page(html.div, { width: "lg", gap: "xl" }).children(
     Stack(html.header, { gap: "md" }).children(title, DanceCredit(html)),

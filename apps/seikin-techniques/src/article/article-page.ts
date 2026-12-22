@@ -1,5 +1,4 @@
 import { Prose, Reading, ReadingAside, Stack } from "@r_masseater/plover/ui";
-import type { HtmlElement } from "@r_masseater/plover/ui";
 import { Option, Schema } from "effect";
 import { Component } from "effect/ui";
 import { Html } from "effect/ui/html";
@@ -12,7 +11,10 @@ import { articleToc } from "./article-toc.ts";
 import { articleBody, findLoadedBody } from "./body.ts";
 import { LoadBody, loadBodyLayer } from "./load-body.ts";
 
-const articleView = <Msg>(html: Html.H<Msg>, article: Article): HtmlElement<Msg, "article"> => {
+const articleView = <Msg>(
+  html: Html.H<Msg>,
+  article: Article,
+): ReturnType<Html.H<Msg>["article"]["attr"]> => {
   const prose = Prose(html.div)
     .attr("translate", "no")
     .children(

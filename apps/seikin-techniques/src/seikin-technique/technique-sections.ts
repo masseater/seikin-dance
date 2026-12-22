@@ -1,7 +1,5 @@
 import { verbatim } from "@r_masseater/plover";
-import type { LocalizedText } from "@r_masseater/plover";
 import { Cluster, Heading, Link, Section, Stack, Text } from "@r_masseater/plover/ui";
-import type { HeadingElement, HtmlElement } from "@r_masseater/plover/ui";
 import { Array as Arr, Option, pipe } from "effect";
 import type { Html } from "effect/ui/html";
 
@@ -18,6 +16,8 @@ import {
 } from "#/technique/index.ts";
 import type { Origin, Technique } from "#/technique/index.ts";
 
+type LocalizedText = ReturnType<typeof verbatim>;
+
 /** @hime5 seikin-techniques.technique-sections.previous */
 const PREVIOUS = -1;
 
@@ -28,7 +28,7 @@ const NEXT = 1;
 export const TechniqueHeader = <Msg>({
   html,
   name,
-}: Readonly<{ html: Html.H<Msg>; name: string }>): HtmlElement<Msg, "header"> =>
+}: Readonly<{ html: Html.H<Msg>; name: string }>): ReturnType<Html.H<Msg>["header"]["attr"]> =>
   Stack(html.header, { gap: "sm" }).children(
     Text(Link(html, { href: `${BASE_PATH}/` }), { size: "sm" }).children(
       messages.text("collectionTitle"),
@@ -42,9 +42,8 @@ const Reproduction = <Msg>({
   html,
   technique,
   source,
-}: Readonly<{ html: Html.H<Msg>; technique: Technique; source: string }>): HtmlElement<
-  Msg,
-  "div"
+}: Readonly<{ html: Html.H<Msg>; technique: Technique; source: string }>): ReturnType<
+  Html.H<Msg>["div"]["attr"]
 > =>
   Stack(html.div, { gap: "sm" }).children(
     DanceStage({
@@ -65,7 +64,7 @@ export const ReproductionSection = <Msg>({
   html: Html.H<Msg>;
   technique: Technique;
   source: Option.Option<string>;
-}>): HtmlElement<Msg, "section"> => {
+}>): ReturnType<Html.H<Msg>["section"]["attr"]> => {
   const stage = pipe(
     source,
     Option.map((found) => Reproduction({ html, technique, source: found })),
@@ -82,7 +81,9 @@ export const ReproductionSection = <Msg>({
 export const ExamplesSection = <Msg>({
   html,
   technique,
-}: Readonly<{ html: Html.H<Msg>; technique: Technique }>): HtmlElement<Msg, "section"> =>
+}: Readonly<{ html: Html.H<Msg>; technique: Technique }>): ReturnType<
+  Html.H<Msg>["section"]["attr"]
+> =>
   Section(html.section, { gap: "md" }).children(
     Heading(html, { level: 2, size: "lg" }).children(messages.text("examplesHeading")),
     TechniqueExamples({ html, examples: technique.examples }),
@@ -91,7 +92,7 @@ export const ExamplesSection = <Msg>({
 const OriginView = <Msg>({
   html,
   origin,
-}: Readonly<{ html: Html.H<Msg>; origin: Origin }>): HtmlElement<Msg, "section"> => {
+}: Readonly<{ html: Html.H<Msg>; origin: Origin }>): ReturnType<Html.H<Msg>["section"]["attr"]> => {
   const heading = pipe(
     messages.rich("originFrom", { article: articleTitles[origin.article], group: origin.group }),
     Arr.map(({ text, tag }) =>
@@ -106,9 +107,10 @@ const OriginView = <Msg>({
     Arr.map((paragraph) => Text(html.p.key(paragraph)).children(verbatim(paragraph))),
   );
   return Section(html.section.key(`${origin.article}-${origin.name}`), { gap: "sm" }).children(
-    Text<HeadingElement<Msg>>(Heading(html, { level: 2, size: "xs" }), { quiet: true }).children(
-      ...heading,
-    ),
+    Text<ReturnType<Html.H<Msg>["h1" | "h2" | "h3" | "h4" | "h5" | "h6"]["attr"]>>(
+      Heading(html, { level: 2, size: "xs" }),
+      { quiet: true },
+    ).children(...heading),
     ...paragraphs,
   );
 };
@@ -117,7 +119,9 @@ const OriginView = <Msg>({
 export const OriginList = <Msg>({
   html,
   origins,
-}: Readonly<{ html: Html.H<Msg>; origins: readonly Origin[] }>): HtmlElement<Msg, "div"> =>
+}: Readonly<{ html: Html.H<Msg>; origins: readonly Origin[] }>): ReturnType<
+  Html.H<Msg>["div"]["attr"]
+> =>
   Stack(html.div, { gap: "xl" }).children(
     pipe(
       origins,
@@ -140,7 +144,7 @@ const PagerLink = <Msg>({
   html: Html.H<Msg>;
   technique: Option.Option<Technique>;
   label: LocalizedText;
-}>): HtmlElement<Msg, "div"> => {
+}>): ReturnType<Html.H<Msg>["div"]["attr"]> => {
   const link = pipe(
     technique,
     Option.map(({ slug, name }) =>
@@ -158,7 +162,7 @@ const PagerLink = <Msg>({
 export const TechniquePager = <Msg>({
   html,
   slug,
-}: Readonly<{ html: Html.H<Msg>; slug: string }>): HtmlElement<Msg, "nav"> =>
+}: Readonly<{ html: Html.H<Msg>; slug: string }>): ReturnType<Html.H<Msg>["nav"]["attr"]> =>
   Cluster(html.nav, { justify: "between", gap: "md" })
     .attr("aria-label", messages.text("pagerLabel"))
     .children(

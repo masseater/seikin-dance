@@ -1,4 +1,3 @@
-import { runMain } from "@r_masseater/node-repo/node-main";
 import {
   Array as Arr,
   Effect,
@@ -12,6 +11,7 @@ import {
   String as Str,
   pipe,
 } from "effect";
+import { Command } from "effect/cli";
 import type { Nodes } from "mdast";
 import remarkFrontmatter from "remark-frontmatter";
 import remarkGfm from "remark-gfm";
@@ -190,6 +190,8 @@ const program = Effect.gen(function* recordImageSizes() {
   );
 });
 
-export const runImageSizes = (): void => {
-  program.pipe(Effect.scoped, runMain("image-sizes"));
-};
+/**
+ * @hime5 seikin-techniques.image-sizes-command.command
+ * @internal
+ */
+export const command = Command.make("image-sizes", {}, () => program.pipe(Effect.scoped));
