@@ -208,8 +208,8 @@ catalogs:
       specifier: 0.2.6
       version: 0.2.6
     '@r_masseater/msch':
-      specifier: 0.199.2
-      version: 0.199.2
+      specifier: 0.199.3
+      version: 0.199.3
     '@r_masseater/node-repo':
       specifier: 0.20.0
       version: 0.20.0
@@ -367,7 +367,7 @@ importers:
         version: 0.79.0
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.199.2(dd9f80a0e17bcf06883a9e4e6cf251f7)
+        version: 0.199.3(dd9f80a0e17bcf06883a9e4e6cf251f7)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -545,7 +545,7 @@ importers:
         version: 1.5.0
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.199.2(dd9f80a0e17bcf06883a9e4e6cf251f7)
+        version: 0.199.3(dd9f80a0e17bcf06883a9e4e6cf251f7)
       vite-plus:
         specifier: catalog:stack
         version: 1.11.1(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(oxlint-tsgolint@7.1.2000)(typescript@7.1.2)(vitest@5.1.2)(yaml@2.9.1)
@@ -2733,8 +2733,8 @@ packages:
       '@r_masseater/y8-rules':
         optional: true
 
-  '@r_masseater/msch@0.199.2':
-    resolution: {integrity: sha512-7qYyD34FwdJ0wMIzQFTZi62/5oYIsGAf4+nfRV1T5mvXg7XTNAUeY+YwvNI31hcFxLIkVkQ9ZtxfZYMv7iwogw==}
+  '@r_masseater/msch@0.199.3':
+    resolution: {integrity: sha512-p+rUQNz7mzd5dUFlSfc1At05ma3oPGtWvUa+HXGPJ+RuGPn0OPZ2KkLEURhW1x4/wKxZL5JmpnIDaHpIpd3sWQ==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -9469,7 +9469,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@r_masseater/msch@0.199.2(dd9f80a0e17bcf06883a9e4e6cf251f7)':
+  '@r_masseater/msch@0.199.3(dd9f80a0e17bcf06883a9e4e6cf251f7)':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
       '@effect/platform-node-shared': 4.2.1(effect@4.2.1(patch_hash=e1f4ed6752d5cc413dcc76dec32effc295f7f44d1825c4e1bc273bf43ba5d3ba))
