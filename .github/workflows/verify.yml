@@ -28,11 +28,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: masseater/ecosystems/.github/shared-actions/setup@1dd88880c0909a5a30fea53bc63d91cc929ccbde
+      - uses: masseater/ecosystems/.github/shared-actions/setup@47d7e440b682d470d49ab648e42d4ec72c378074
         with:
           cache: "true"
           toolchain: native
-      - uses: masseater/ecosystems/.github/shared-actions/verify@1dd88880c0909a5a30fea53bc63d91cc929ccbde
+      - uses: masseater/ecosystems/.github/shared-actions/verify@47d7e440b682d470d49ab648e42d4ec72c378074
         timeout-minutes: 30
         with:
           full-history: "true"
@@ -41,7 +41,7 @@ jobs:
           shard: "0"
           shards: "1"
       - if: always()
-        uses: masseater/ecosystems/.github/shared-actions/telemetry-files@1dd88880c0909a5a30fea53bc63d91cc929ccbde
+        uses: masseater/ecosystems/.github/shared-actions/telemetry-files@47d7e440b682d470d49ab648e42d4ec72c378074
         with:
           suffix: ""
 
@@ -60,10 +60,10 @@ jobs:
         with:
           persist-credentials: false
       - run: git fetch --unshallow --filter=blob:none origin
-      - uses: masseater/ecosystems/.github/shared-actions/credentials@1dd88880c0909a5a30fea53bc63d91cc929ccbde
+      - uses: masseater/ecosystems/.github/shared-actions/credentials@47d7e440b682d470d49ab648e42d4ec72c378074
         with:
           only: ""
-      - uses: masseater/ecosystems/.github/shared-actions/setup@1dd88880c0909a5a30fea53bc63d91cc929ccbde
+      - uses: masseater/ecosystems/.github/shared-actions/setup@47d7e440b682d470d49ab648e42d4ec72c378074
         with:
           cache: "true"
           toolchain: none
@@ -75,4 +75,4 @@ jobs:
     permissions:
       actions: read
       contents: read
-    uses: masseater/ecosystems/.github/workflows/finished.yml@1dd88880c0909a5a30fea53bc63d91cc929ccbde
+    uses: masseater/ecosystems/.github/workflows/finished.yml@47d7e440b682d470d49ab648e42d4ec72c378074
