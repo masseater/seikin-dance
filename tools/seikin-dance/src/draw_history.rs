@@ -60,7 +60,7 @@ fn tiles(clip: &Clip, masks: &[u8]) -> (Sheet, usize) {
     (sheet, rows * TILE_HEIGHT)
 }
 
-pub(crate) fn history(clip: &Clip, masks: &[u8]) -> Result<Vec<u8>> {
+pub fn history(clip: &Clip, masks: &[u8]) -> Result<Vec<u8>> {
     let (sheet, height) = tiles(clip, masks);
     let mut jpeg = Vec::new();
     Encoder::new(&mut jpeg, QUALITY)
