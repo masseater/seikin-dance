@@ -20,7 +20,7 @@ export default defineConfig({
   run: {
     tasks: {
       "cargo-test": {
-        command: "cargo test -p seikin-dance",
+        command: "cargo nextest run -p seikin-dance --no-tests=pass",
         cache,
       },
       generate: {

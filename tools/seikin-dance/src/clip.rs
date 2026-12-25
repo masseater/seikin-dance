@@ -6,12 +6,12 @@ use anyhow::{Context, Result, ensure};
 
 use crate::config::{END, FPS, HEIGHT, START, WIDTH};
 
-pub(crate) const PIXELS: usize = WIDTH * HEIGHT;
+pub const PIXELS: usize = WIDTH * HEIGHT;
 const CHANNELS: usize = 3;
 const PANES: usize = 3;
 const CRF: &str = "20";
 
-pub(crate) struct Clip {
+pub struct Clip {
     pub(crate) rgb: Vec<u8>,
     pub(crate) count: usize,
 }
@@ -28,7 +28,7 @@ fn ffmpeg() -> Command {
     command
 }
 
-pub(crate) fn decode(source: &Path, arguments: &[&str]) -> Result<Vec<u8>> {
+pub fn decode(source: &Path, arguments: &[&str]) -> Result<Vec<u8>> {
     let output = ffmpeg()
         .args(["-ss", &START.to_string(), "-to", &END.to_string(), "-i"])
         .arg(source)
@@ -45,7 +45,7 @@ pub(crate) fn decode(source: &Path, arguments: &[&str]) -> Result<Vec<u8>> {
     Ok(output.stdout)
 }
 
-pub(crate) fn read_frames(source: &Path) -> Result<Clip> {
+pub fn read_frames(source: &Path) -> Result<Clip> {
     let filter = format!("fps={FPS},scale={WIDTH}:-2,pad={WIDTH}:{HEIGHT}:0:(oh-ih)/2");
     let rgb = decode(
         source,
@@ -75,7 +75,7 @@ fn side_by_side(frame: &[u8], mask: &[u8], background: &[u8]) -> Vec<u8> {
     packed
 }
 
-pub(crate) fn encode(clip: &Clip, masks: &[u8], background: &[u8], path: &Path) -> Result<()> {
+pub fn encode(clip: &Clip, masks: &[u8], background: &[u8], path: &Path) -> Result<()> {
     let size = format!("{}x{HEIGHT}", WIDTH * PANES);
     let mut child = ffmpeg()
         .args(["-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", &size])

@@ -5,10 +5,10 @@ use realfft::num_complex::Complex;
 
 use crate::config::FPS;
 
-pub(crate) const SAMPLE_RATE: usize = 22050;
-pub(crate) const HOP: usize = SAMPLE_RATE / FPS;
-pub(crate) const N_FFT: usize = 2048;
-pub(crate) const AMIN: f64 = 1e-10;
+pub const SAMPLE_RATE: usize = 22050;
+pub const HOP: usize = SAMPLE_RATE / FPS;
+pub const N_FFT: usize = 2048;
+pub const AMIN: f64 = 1e-10;
 
 fn hz_to_mel(hz: f64) -> f64 {
     let (linear, min_log_hz, min_log_mel) = (200.0 / 3.0, 1000.0, 15.0);
@@ -30,7 +30,7 @@ fn mel_to_hz(mel: f64) -> f64 {
     }
 }
 
-pub(crate) fn mel_filters(bands: usize) -> Vec<Vec<f64>> {
+pub fn mel_filters(bands: usize) -> Vec<Vec<f64>> {
     let bins = N_FFT / 2 + 1;
     let top = hz_to_mel(SAMPLE_RATE as f64 / 2.0);
     let edges: Vec<f64> = (0..bands + 2)
@@ -52,7 +52,7 @@ pub(crate) fn mel_filters(bands: usize) -> Vec<Vec<f64>> {
         .collect()
 }
 
-pub(crate) fn power_spectrogram(signal: &[f64]) -> Vec<Vec<f64>> {
+pub fn power_spectrogram(signal: &[f64]) -> Vec<Vec<f64>> {
     let half = N_FFT / 2;
     let mut padded = vec![0.0; half];
     padded.extend_from_slice(signal);
@@ -75,7 +75,7 @@ pub(crate) fn power_spectrogram(signal: &[f64]) -> Vec<Vec<f64>> {
         .collect()
 }
 
-pub(crate) fn mel(power: &[Vec<f64>], bands: usize) -> Vec<Vec<f64>> {
+pub fn mel(power: &[Vec<f64>], bands: usize) -> Vec<Vec<f64>> {
     let filters = mel_filters(bands);
     power
         .iter()
@@ -88,7 +88,7 @@ pub(crate) fn mel(power: &[Vec<f64>], bands: usize) -> Vec<Vec<f64>> {
         .collect()
 }
 
-pub(crate) fn decibels(value: f64) -> f64 {
+pub fn decibels(value: f64) -> f64 {
     10.0 * value.max(AMIN).log10()
 }
 

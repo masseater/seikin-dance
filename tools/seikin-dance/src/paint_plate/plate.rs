@@ -23,7 +23,7 @@ fn spread(source: &[u8], length: usize, stride: usize, radius: usize, target: &m
     }
 }
 
-pub(crate) fn dilate(gray: &[u8], kernel: usize) -> Vec<u8> {
+pub fn dilate(gray: &[u8], kernel: usize) -> Vec<u8> {
     let radius = kernel / 2;
     let mut across = vec![0; PIXELS];
     for y in 0..HEIGHT {
@@ -72,7 +72,7 @@ fn median(clip: &Clip, people: &[Vec<u8>]) -> (Vec<u8>, Vec<u8>) {
     (colors, holes)
 }
 
-pub(crate) fn plate(clip: &Clip, masks: &[u8]) -> Vec<u8> {
+pub fn plate(clip: &Clip, masks: &[u8]) -> Vec<u8> {
     let people: Vec<Vec<u8>> = (0..clip.count)
         .step_by(STEP)
         .collect::<Vec<_>>()

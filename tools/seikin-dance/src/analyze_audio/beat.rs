@@ -16,7 +16,7 @@ fn frame_rate() -> f64 {
     SAMPLE_RATE as f64 / HOP as f64
 }
 
-pub(crate) fn onset_strength(signal: &[f64]) -> Vec<f64> {
+pub fn onset_strength(signal: &[f64]) -> Vec<f64> {
     let bands = mel(&power_spectrogram(signal), ONSET_BANDS);
     let db: Vec<Vec<f64>> = bands
         .iter()
@@ -60,7 +60,7 @@ fn ramped(onsets: &[f64]) -> Vec<f64> {
         .collect()
 }
 
-pub(crate) fn tempo(onsets: &[f64]) -> f64 {
+pub fn tempo(onsets: &[f64]) -> f64 {
     let padded = ramped(onsets);
     let window: Vec<f64> = (0..TEMPO_WINDOW)
         .map(|index| 0.5 - 0.5 * (std::f64::consts::TAU * index as f64 / TEMPO_WINDOW as f64).cos())
@@ -200,7 +200,7 @@ fn trim(score: &[f64], beats: &[usize]) -> Vec<usize> {
     beats[from..to.max(from)].to_vec()
 }
 
-pub(crate) fn beats(signal: &[f64]) -> Vec<usize> {
+pub fn beats(signal: &[f64]) -> Vec<usize> {
     let onsets = onset_strength(signal);
     if onsets.iter().all(|&value| value == 0.0) {
         return Vec::new();
