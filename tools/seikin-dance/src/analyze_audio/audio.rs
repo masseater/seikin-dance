@@ -12,7 +12,7 @@ const FLOOR_DB: f64 = 60.0;
 const LEVEL_FLOOR: f64 = 1e-6;
 const THOUSANDTHS: f64 = 1e3;
 
-pub(crate) struct Sound {
+pub struct Sound {
     pub(crate) levels: Vec<Vec<f64>>,
     pub(crate) beats: Vec<f64>,
 }
@@ -34,7 +34,7 @@ fn rms(signal: &[f64]) -> Vec<f64> {
         .collect()
 }
 
-pub(crate) fn levels(signal: &[f64], count: usize) -> Vec<Vec<f64>> {
+pub fn levels(signal: &[f64], count: usize) -> Vec<Vec<f64>> {
     let bands = mel(&power_spectrogram(signal), BANDS);
     let loudest = bands.iter().flatten().copied().fold(AMIN, f64::max);
     let level = rms(signal);
@@ -55,7 +55,7 @@ pub(crate) fn levels(signal: &[f64], count: usize) -> Vec<Vec<f64>> {
         .collect()
 }
 
-pub(crate) fn analyze(source: &Path, count: usize) -> Result<Sound> {
+pub fn analyze(source: &Path, count: usize) -> Result<Sound> {
     let rate = SAMPLE_RATE.to_string();
     let raw = decode(source, &["-ac", "1", "-ar", &rate, "-f", "f32le"])?;
     ensure!(!raw.is_empty(), "{} に音が無い", source.display());

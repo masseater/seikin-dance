@@ -25,9 +25,9 @@ const OPAQUE: u8 = 255;
 const POSITION_DIGITS: f64 = 1e4;
 const VISIBILITY_DIGITS: f64 = 1e3;
 
-pub(crate) type Mark = [f64; 4];
+pub type Mark = [f64; 4];
 
-pub(crate) struct Poses {
+pub struct Poses {
     pub(crate) masks: Vec<u8>,
     pub(crate) marks: Vec<Vec<Mark>>,
 }
@@ -216,7 +216,7 @@ impl Session<'_> {
     }
 }
 
-pub(crate) fn detect(root: &Path, clip: &Clip) -> Result<Poses> {
+pub fn detect(root: &Path, clip: &Clip) -> Result<Poses> {
     let cache = root.join(".cache");
     fs::create_dir_all(&cache)?;
     let server = Server::http("127.0.0.1:0").map_err(|error| anyhow!("{error}"))?;
@@ -244,7 +244,7 @@ fn store(source: &Path) -> Result<PathBuf> {
     Ok(PathBuf::from(format!("landmarks-{}", &key[..KEY_LENGTH])))
 }
 
-pub(crate) fn cached(root: &Path, source: &Path, clip: &Clip) -> Result<Poses> {
+pub fn cached(root: &Path, source: &Path, clip: &Clip) -> Result<Poses> {
     let directory = root.join(".cache").join(store(source)?);
     let (masks, marks) = (directory.join("masks.gray"), directory.join("poses.json"));
     if masks.exists() && marks.exists() {

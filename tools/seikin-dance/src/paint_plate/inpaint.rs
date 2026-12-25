@@ -118,7 +118,7 @@ fn band(states: &[State], index: usize) -> bool {
             .any(|(dy, dx)| at(y + dy, x + dx).is_some_and(|near| states[near] == State::Inside))
 }
 
-pub(crate) fn telea(colors: &mut [u8], holes: &[u8], radius: usize) {
+pub fn telea(colors: &mut [u8], holes: &[u8], radius: usize) {
     let mut states: Vec<State> = holes
         .iter()
         .map(|&hole| {
