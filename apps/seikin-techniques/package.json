@@ -45,7 +45,6 @@
     "naga-wasm": "catalog:",
     "parse5": "catalog:",
     "playwright-core": "catalog:",
-    "react": "catalog:",
     "rehype-slug": "catalog:",
     "remark-directive": "catalog:",
     "remark-frontmatter": "catalog:",
