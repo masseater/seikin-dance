@@ -20,7 +20,6 @@ export default mergeConfig(
         "plover tests run each built Worker in Miniflare": { dependencies: ["miniflare"] },
       },
     },
-    build: { assetsInlineLimit: 0 },
     run: {
       tasks: {
         "technique-examples": { command: "node bin/technique-examples.ts", cache: false },
