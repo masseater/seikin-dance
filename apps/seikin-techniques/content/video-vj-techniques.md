@@ -531,7 +531,7 @@ JPEG のブロックノイズを拡大して見せる。参考にしたのは [T
 
 ### 音ハメ
 
-::youtube[Baby Driver Opening Scene (2017) - Movieclips Coming Soon]{id="7ARFyrM6gVs"}
+::youtube[Baby Driver Opening Scene (2017)]{id="7ARFyrM6gVs"}
 
 カットや動きを曲の拍や音に合わせる。参考: [ベイビー・ドライバー](https://en.wikipedia.org/wiki/Baby_Driver)。
 
