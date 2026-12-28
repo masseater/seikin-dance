@@ -12,7 +12,7 @@ fetchRetryMaxtimeout: 120000
 catalogMode: prefer
 
 catalog:
-  "@cloudflare/workers-types": 5.20261217.1
+  "@cloudflare/workers-types": 5.20261223.1
   "@effect/platform-node": 4.2.2
   "@effect/platform-node-shared": 4.2.2
   "@mdx-js/rollup": 3.1.1
@@ -34,7 +34,7 @@ catalog:
   "@types/node": 26.6.12
   "@webgpu/types": 0.1.74
   happy-dom: 21.0.4
-  lucide: 1.95.0
+  lucide: 1.96.0
   mdast-util-directive: 3.2.1
   mdast-util-mdx-jsx: 3.2.2
   mdast-util-to-string: 4.0.0
@@ -69,7 +69,7 @@ catalogs:
     typescript: 7.1.2
     vite-plus: 1.12.0
 overrides:
-  workerd: 1.20261217.1 # exit: npm:@alchemy.run/cloudflare-runtime requires workerd@>=1.20261208.1
+  workerd: 1.20261223.1 # exit: npm:@alchemy.run/cloudflare-runtime requires workerd@>=1.20261208.1
   vite@*: "catalog:" # exit: unused
   glob@<=14.0.5: ^14.0.6 # exit: unused
   "capnp-es>typescript": "-" # exit: npm:capnp-es drops typescript || npm:capnp-es allows typescript@>=7
