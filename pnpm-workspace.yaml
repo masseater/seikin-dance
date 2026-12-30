@@ -14,7 +14,7 @@ catalog:
   "@cloudflare/workers-types": 5.20261223.1
   "@effect/platform-node": 4.2.3
   "@effect/platform-node-shared": 4.2.3
-  "@fontsource-variable/roboto-flex": 6.0.0
+  "@fontsource-variable/roboto-flex": 6.0.1
   "@mdx-js/rollup": 3.1.1
   "@mediapipe/tasks-vision": 1.5.0
   "@opentelemetry/api": 1.10.0
