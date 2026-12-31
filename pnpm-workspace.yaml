@@ -50,7 +50,7 @@ catalog:
   remark-parse: 11.0.0
   satori: 0.67.1
   simple-git: 4.3.0
-  twgl.js: 7.0.6
+  twgl.js: 7.0.7
   unified: 11.0.5
   vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
   yaml: 2.9.1

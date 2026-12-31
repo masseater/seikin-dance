@@ -301,8 +301,8 @@ catalogs:
       specifier: 4.3.0
       version: 4.3.0
     twgl.js:
-      specifier: 7.0.6
-      version: 7.0.6
+      specifier: 7.0.7
+      version: 7.0.7
     unified:
       specifier: 11.0.5
       version: 11.0.5
@@ -416,7 +416,7 @@ importers:
         version: 1.96.0
       twgl.js:
         specifier: 'catalog:'
-        version: 7.0.6
+        version: 7.0.7
     devDependencies:
       '@alchemy.run/cloudflare':
         specifier: catalog:stack
@@ -6921,8 +6921,8 @@ packages:
     resolution: {integrity: sha512-axr3IdNuVIxnaK5XGEUFTu3YmAQ6lllgrvqfEoR16g/HGnYY/6We4oWENtAnzK6/LpJ2ur9PAb80RBt7/U4ugw==}
     engines: {node: '>= 6.0.0'}
 
-  twgl.js@7.0.6:
-    resolution: {integrity: sha512-ROoq9AabZ9HzVBLEyYg3O1R0jNNGfsbh7R4ilo7ZdGtzIAJeqOYrrMJGgCeNO/Bp49ScZGKiSwFX//zlOQkISA==}
+  twgl.js@7.0.7:
+    resolution: {integrity: sha512-MZe70UC7gUJg3qT9kRyEKUasRzrMkV2sAWPWuXdyYb5SLA57x00rrj29LbdNZlwmrf5aPqfc/W3lmMwMagwiUQ==}
 
   type-check@0.4.0:
     resolution: {integrity: sha512-XleUoc9uwGXqjWwXaUTZAmzMcFZ5858QA2vvx1Ur5xIcixXIP+8LnFDgRplU30us6teqdlskFfu+ae4K79Ooew==}
@@ -13929,7 +13929,7 @@ snapshots:
     dependencies:
       tslib: 1.14.1
 
-  twgl.js@7.0.6: {}
+  twgl.js@7.0.7: {}
 
   type-check@0.4.0:
     dependencies:
