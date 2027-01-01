@@ -211,8 +211,8 @@ catalogs:
       specifier: 0.3.5
       version: 0.3.5
     '@r_masseater/msch':
-      specifier: 0.216.14
-      version: 0.216.14
+      specifier: 0.216.15
+      version: 0.216.15
     '@r_masseater/node-repo':
       specifier: 0.21.3
       version: 0.21.3
@@ -365,7 +365,7 @@ importers:
         version: 0.81.1
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.216.14(16d4613a366d965d04883d4a90e0d65c)
+        version: 0.216.15(16d4613a366d965d04883d4a90e0d65c)
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.12
@@ -540,7 +540,7 @@ importers:
         version: 1.5.0
       '@r_masseater/msch':
         specifier: 'catalog:'
-        version: 0.216.14(16d4613a366d965d04883d4a90e0d65c)
+        version: 0.216.15(16d4613a366d965d04883d4a90e0d65c)
       vite-plus:
         specifier: catalog:stack
         version: 1.12.0(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(typescript@7.1.2)(vitest@5.1.2)(yaml@2.9.1)
@@ -2581,8 +2581,8 @@ packages:
       tsrs: '>=7.1.0-beta.tsrs7'
       vite-plus: '>=1.10.0'
 
-  '@r_masseater/msch@0.216.14':
-    resolution: {integrity: sha512-4GWwJKijA9nBurrhpKRqr4gHcdDeI5dpkK/c1VY/pwmUuwVw1rI/RaEEUhfym6q5spdH74e/NTtPMwi9spNlww==}
+  '@r_masseater/msch@0.216.15':
+    resolution: {integrity: sha512-xsfpwtF3sKkRiVIKN9D9nSWKScnjQn035dkOOm8o+17+j90RB7BqBFdVBwuHY/J7axa/Ps7RhzzumLIpdNJkYw==}
     engines: {node: '>=26.13.1'}
     hasBin: true
     peerDependencies:
@@ -2590,7 +2590,7 @@ packages:
       '@effect/sql-sqlite-node': ^4.2.0
       '@effect/tsgo': '>=0.74.3'
       '@eslint-community/regexpp': '>=4.12.2'
-      '@r_masseater/oxlint-typed-rules': ~0.20.6
+      '@r_masseater/oxlint-typed-rules': ~0.20.7
       '@vitest/browser-playwright': '>=5.1.2'
       dejavu-fonts-ttf: '>=2.37.3'
       effect: ^4.2.0
@@ -9248,7 +9248,7 @@ snapshots:
       tsrs: 7.1.0
       vite-plus: 1.12.0(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(happy-dom@21.0.4)(jiti@2.7.0)(typescript@7.1.2)(vitest@5.1.2)(yaml@2.9.1)
 
-  '@r_masseater/msch@0.216.14(16d4613a366d965d04883d4a90e0d65c)':
+  '@r_masseater/msch@0.216.15(16d4613a366d965d04883d4a90e0d65c)':
     dependencies:
       '@commitlint/config-conventional': 21.3.0
       '@effect/platform-node-shared': 4.2.3(effect@4.2.3(patch_hash=9112bdfaaefdd1a16fba31bb4ff72b89c7dec32a2b0bd44085bb3c9395ab66a1))
