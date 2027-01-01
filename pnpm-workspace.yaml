@@ -11,7 +11,7 @@ fetchRetryMaxtimeout: 120000
 catalogMode: prefer
 
 catalog:
-  "@cloudflare/workers-types": 5.20261225.1
+  "@cloudflare/workers-types": 5.20261227.1
   "@effect/platform-node": 4.2.3
   "@effect/platform-node-shared": 4.2.3
   "@fontsource-variable/roboto-flex": 6.0.1
