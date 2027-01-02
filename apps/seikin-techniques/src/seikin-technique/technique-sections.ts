@@ -1,9 +1,8 @@
 import { verbatim } from "@r_masseater/plover";
 import { Cluster, Heading, Link, Section, Stack, Text } from "@r_masseater/plover/ui";
-import { Array as Arr, Option, pipe } from "effect";
+import { Array as Arr, Option, pipe, Number as Num } from "effect";
 import type { Html } from "effect/ui/html";
 
-import { BASE_PATH } from "#/config/index.ts";
 import { parseEffect } from "#/dance-effect/index.ts";
 import { DanceCredit, DanceStage } from "#/dance-stage/index.ts";
 import { messages } from "#/messages.ts";
@@ -18,21 +17,13 @@ import type { Origin, Technique } from "#/technique/index.ts";
 
 type LocalizedText = ReturnType<typeof verbatim>;
 
-/** @hime5 seikin-techniques.technique-sections.previous */
-const PREVIOUS = -1;
-
-/** @hime5 seikin-techniques.technique-sections.next */
-const NEXT = 1;
-
 /** @stability experimental */
 export const TechniqueHeader = <Msg>({
   html,
   name,
 }: Readonly<{ html: Html.H<Msg>; name: string }>): ReturnType<Html.H<Msg>["header"]["attr"]> =>
   Stack(html.header, { gap: "sm" }).children(
-    Text(Link(html, { href: `${BASE_PATH}/` }), { size: "sm" }).children(
-      messages.text("collectionTitle"),
-    ),
+    Text(Link(html, { href: "/" }), { size: "sm" }).children(messages.text("collectionTitle")),
     Heading(html, { level: 1, size: "xl" }).children(verbatim(name)),
   );
 
@@ -129,11 +120,11 @@ export const OriginList = <Msg>({
     ),
   );
 
-const neighbor = (slug: string, offset: number): Option.Option<Technique> =>
+const neighbor = (slug: string, step: (index: number) => number): Option.Option<Technique> =>
   pipe(
     techniqueList,
     Arr.findFirstIndex((technique) => technique.slug === slug),
-    Option.flatMap((index) => Arr.get(techniqueList, index + offset)),
+    Option.flatMap((index) => Arr.get(techniqueList, step(index))),
   );
 
 const PagerLink = <Msg>({
@@ -169,7 +160,11 @@ export const TechniquePager = <Msg>({
       PagerLink({
         html,
         label: messages.text("previousLabel"),
-        technique: neighbor(slug, PREVIOUS),
+        technique: neighbor(slug, Num.decrement),
       }),
-      PagerLink({ html, label: messages.text("nextLabel"), technique: neighbor(slug, NEXT) }),
+      PagerLink({
+        html,
+        label: messages.text("nextLabel"),
+        technique: neighbor(slug, Num.increment),
+      }),
     );

@@ -1,7 +1,7 @@
-// note: 踊る人を頭、胴、脚の 3 つの部品に横で切り分け、6 秒ごとに宙へ離して浮かべ、また組み上げる。離れている間は部品をつなぐ点線と部品名の印を出す。
-// text: 頭
-// text: 胴
-// text: 脚
+#pragma note 踊る人を頭、胴、脚の 3 つの部品に横で切り分け、6 秒ごとに宙へ離して浮かべ、また組み上げる。離れている間は部品をつなぐ点線と部品名の印を出す。
+#pragma text 頭
+#pragma text 胴
+#pragma text 脚
 void main() {
   float t = mod(time, 6.0);
   float spread = smoothstep(0.5, 2.0, t) * (1.0 - smoothstep(4.0, 5.5, t));

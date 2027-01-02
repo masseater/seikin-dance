@@ -718,6 +718,7 @@ dependencies = [
  "anyhow",
  "jpeg-encoder",
  "mimalloc",
+ "num-traits",
  "rayon",
  "realfft",
  "serde_json",

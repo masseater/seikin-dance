@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, Option, pipe } from "effect";
+import { Array as Arr, Effect, MutableRef, Option, pipe } from "effect";
 
 import type { GpuEffect, GpuPass, Pass } from "#/dance-effect/index.ts";
 
@@ -8,21 +8,20 @@ import { BLOCK_BYTES, emptyBlock, fillBlock, fillTextWidths, POSE_SIZE } from ".
 import { densityOf, encodeComputes } from "./gpu-compute.ts";
 import { inputGroup, sharedGroup, writeTarget } from "./gpu-groups.ts";
 import type { Context, Images, Sizes, Stage } from "./gpu-groups.ts";
-import { blockOf, extentOf, unavailable, GROUPS, imageOf, setUp, targetsOf } from "./gpu-setup.ts";
-import type { GpuUnavailable, Setup } from "./gpu-setup.ts";
+import { blockOf, extentOf, GROUPS, imageOf, setUp, targetsOf } from "./gpu-setup.ts";
+import type { Setup } from "./gpu-setup.ts";
+import { unavailable } from "./gpu-unavailable.ts";
+import type { GpuUnavailable } from "./gpu-unavailable.ts";
 import type { Asset, Frame, Renderer, Source } from "./renderer.ts";
 
 /** @hime5 seikin-techniques.gpu.triangle */
 const TRIANGLE = 3;
 
-/** @hime5 seikin-techniques.gpu.next */
-const NEXT = 1;
-
 /** @hime5 seikin-techniques.gpu.first-tick */
 const FIRST_TICK = 0;
 
-/** @hime5 seikin-techniques.gpu.empty */
-const EMPTY = 1;
+/** @hime5 seikin-techniques.gpu.placeholder-side */
+const PLACEHOLDER_SIDE = 1;
 
 /** @hime5 seikin-techniques.gpu.start */
 const START = 0;
@@ -31,54 +30,46 @@ const replaceImage: Fn<
   Readonly<{ context: Context; key: keyof Images; size: Size }>,
   GPUTexture
 > = ({ context, key, size }) => {
-  context.images[key].destroy();
-  const texture = imageOf({ device: context.device, size });
-  context.images[key] = texture;
-  return texture;
+  context.images[key].current.destroy();
+  return MutableRef.setAndGet(context.images[key], imageOf({ device: context.device, size }));
 };
 
-const copyVideo: Fn<Readonly<{ context: Context; video: HTMLVideoElement }>, void> = ({
-  context,
-  video,
-}) => {
+const copyVideo = Effect.fn(function* copyVideo(context: Context, video: HTMLVideoElement) {
   if (video.seeking || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
     return;
   }
   const size: Size = [video.videoWidth, video.videoHeight];
-  const current = context.images.dance;
   const texture = Option.getOrElse(
     Option.liftPredicate(
-      current,
+      context.images.dance.current,
       ({ width, height }) => width === video.videoWidth && height === video.videoHeight,
     ),
     () => replaceImage({ context, key: "dance", size }),
   );
-  Effect.runFork(
-    Effect.try({
-      try: () => {
-        context.device.queue.copyExternalImageToTexture(
-          { source: video },
-          { texture },
-          extentOf(size),
-        );
-      },
-      catch: unavailable("frame"),
-    }).pipe(
-      Effect.matchEffect({
-        onFailure: (error) =>
-          Effect.logDebug("動画のフレームをまだ取れないので前のフレームを使う", error),
-        onSuccess: () => Effect.void,
-      }),
-    ),
+  yield* Effect.try({
+    try: () => {
+      context.device.queue.copyExternalImageToTexture(
+        { source: video },
+        { texture },
+        extentOf(size),
+      );
+    },
+    catch: unavailable("frame"),
+  }).pipe(
+    Effect.matchEffect({
+      onFailure: (error) =>
+        Effect.logDebug("動画のフレームをまだ取れないので前のフレームを使う", error),
+      onSuccess: () => Effect.void,
+    }),
   );
-};
+});
 
 const viewOf: Fn<Readonly<{ context: Context; stage: Stage }>, GPUTextureView> = ({
   context,
   stage,
 }) =>
   pipe(
-    writeTarget({ stage, tick: context.clock.tick }),
+    writeTarget({ stage, tick: context.tick.current }),
     Option.getOrElse(() => context.surface.getCurrentTexture()),
   ).createView();
 
@@ -108,12 +99,6 @@ const encodeStage: Fn<
   pass.end();
 };
 
-const start: Fn<Readonly<{ context: Context; frame: Frame }>, void> = ({ context, frame }) => {
-  const { device, format } = context.setup;
-  context.surface.configure({ device, format, alphaMode: "opaque" });
-  context.lastPose.set(frame.pose);
-};
-
 const encodeCompute: Fn<
   Readonly<{ context: Context; encoder: GPUCommandEncoder; frame: Frame }>,
   void
@@ -132,28 +117,40 @@ const encodeCompute: Fn<
     block: computeBlock,
     density,
     sampler,
-    dance: images.dance,
+    dance: images.dance.current,
   });
 };
 
-const draw: Fn<Readonly<{ context: Context; video: HTMLVideoElement; frame: Frame }>, void> = ({
-  context,
-  video,
-  frame,
-}) => {
-  copyVideo({ context, video });
-  if (context.clock.tick === FIRST_TICK) {
-    start({ context, frame });
+const startSurface = Effect.fn(function* startSurface(
+  { setup, surface, lastPose }: Context,
+  { pose }: Frame,
+) {
+  yield* Effect.sync(() => {
+    const { device, format } = setup;
+    surface.configure({ device, format, alphaMode: "opaque" });
+    lastPose.set(pose);
+  });
+});
+
+const draw = Effect.fn(function* draw(
+  context: Context,
+  { video, frame }: Parameters<Renderer["draw"]>[0],
+) {
+  yield* copyVideo(context, video);
+  if (context.tick.current === FIRST_TICK) {
+    yield* startSurface(context, frame);
   }
-  const encoder = context.device.createCommandEncoder();
-  encodeCompute({ context, encoder, frame });
-  for (const [index, stage] of context.stages.entries()) {
-    encodeStage({ context, encoder, stage, index, frame });
-  }
-  context.device.queue.submit([encoder.finish()]);
-  context.lastPose.set(frame.pose);
-  context.clock.tick += NEXT;
-};
+  yield* Effect.sync(() => {
+    const encoder = context.device.createCommandEncoder();
+    encodeCompute({ context, encoder, frame });
+    for (const [index, stage] of context.stages.entries()) {
+      encodeStage({ context, encoder, stage, index, frame });
+    }
+    context.device.queue.submit([encoder.finish()]);
+    context.lastPose.set(frame.pose);
+    MutableRef.increment(context.tick);
+  });
+});
 
 const upload: Fn<Readonly<{ context: Context; asset: Asset; source: Source }>, void> = ({
   context,
@@ -195,7 +192,8 @@ const contextOf: Fn<
   Context
 > = ({ setup, surface, passes, gpu, sizes }) => {
   const { device, sharedLayout } = setup;
-  const empty = (): GPUTexture => imageOf({ device, size: [EMPTY, EMPTY] });
+  const empty = (): MutableRef.MutableRef<GPUTexture> =>
+    MutableRef.make(imageOf({ device, size: [PLACEHOLDER_SIDE, PLACEHOLDER_SIDE] }));
   return {
     device,
     setup,
@@ -209,14 +207,12 @@ const contextOf: Fn<
     stages: stagesOf({ setup, passes, gpu: gpu.passes, sizes }),
     data: emptyBlock(),
     lastPose: new Float32Array(POSE_SIZE),
-    clock: { tick: FIRST_TICK },
+    tick: MutableRef.make(FIRST_TICK),
   };
 };
 
 const rendererOf: Fn<Context, Renderer> = (context) => ({
-  draw: ({ video, frame }): void => {
-    draw({ context, video, frame });
-  },
+  draw: (shown) => draw(context, shown),
   upload: ({ asset, source }): void => {
     upload({ context, asset, source });
   },
@@ -243,9 +239,8 @@ const surfaceOf: Fn<
 export const createGpuRenderer: Fn<
   Readonly<{ canvas: HTMLCanvasElement; passes: readonly Pass[]; gpu: GpuEffect }> & Sizes,
   Effect.Effect<Renderer, GpuUnavailable>
-> = ({ canvas, passes, gpu, offscreen, screen }) =>
-  Effect.gen(function* buildRenderer() {
-    const setup = yield* setUp({ passes, gpu });
-    const surface = yield* surfaceOf({ canvas, screen });
-    return rendererOf(contextOf({ setup, surface, passes, gpu, sizes: { offscreen, screen } }));
-  });
+> = Effect.fn(function* createGpuRenderer({ canvas, passes, gpu, offscreen, screen }) {
+  const setup = yield* setUp({ passes, gpu });
+  const surface = yield* surfaceOf({ canvas, screen });
+  return rendererOf(contextOf({ setup, surface, passes, gpu, sizes: { offscreen, screen } }));
+});

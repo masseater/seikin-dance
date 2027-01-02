@@ -1,4 +1,4 @@
-import { Array as Arr, Effect, Number as Num, Option, Schema, pipe } from "effect";
+import { Array as Arr, Effect, Number as Num, Option, pipe } from "effect";
 
 import type { GpuEffect, GpuPass, Pass } from "#/dance-effect/index.ts";
 
@@ -6,6 +6,8 @@ import type { Fn } from "./fn.ts";
 import type { Size } from "./gl.ts";
 import { computeLayoutOf, computePipelinesOf } from "./gpu-compute.ts";
 import type { ComputeStage } from "./gpu-compute.ts";
+import { unavailable } from "./gpu-unavailable.ts";
+import type { GpuUnavailable } from "./gpu-unavailable.ts";
 
 /** @hime5 seikin-techniques.gpu-setup.vertex */
 const VERTEX = `
@@ -33,8 +35,8 @@ const IMAGE_FORMAT: GPUTextureFormat = "rgba8unorm";
 /** @hime5 seikin-techniques.gpu-setup.ping-pong */
 export const PING_PONG = 2;
 
-/** @hime5 seikin-techniques.gpu-setup.single */
-export const SINGLE = 1;
+/** @hime5 seikin-techniques.gpu-setup.targets-without-feedback */
+export const TARGETS_WITHOUT_FEEDBACK = 1;
 
 /** @hime5 seikin-techniques.gpu-setup.shared */
 export const SHARED = {
@@ -48,15 +50,6 @@ export const SHARED = {
 
 /** @hime5 seikin-techniques.gpu-setup.groups */
 export const GROUPS = { shared: 0, inputs: 1 } as const;
-
-const taggedError = Schema.TaggedError;
-
-class GpuUnavailable extends taggedError<GpuUnavailable, { readonly brand: unique symbol }>()(
-  "GpuUnavailable",
-  { step: Schema.String },
-) {}
-
-export const unavailable = (step: string) => (): GpuUnavailable => GpuUnavailable.make({ step });
 
 /** @hime5 seikin-techniques.dance-stage.gpu-setup.setup */
 export type Setup = Readonly<{
@@ -114,7 +107,7 @@ const inputLayoutOf: Fn<Readonly<{ device: GPUDevice; gpu: GpuPass }>, GPUBindGr
   return device.createBindGroupLayout({ entries });
 };
 
-const pipelineOf: Fn<PipelineInput, Promise<GPURenderPipeline>> = ({
+const pipelineOf: Fn<PipelineInput, Effect.Effect<GPURenderPipeline, GpuUnavailable>> = ({
   device,
   sharedLayout,
   vertex,
@@ -123,11 +116,16 @@ const pipelineOf: Fn<PipelineInput, Promise<GPURenderPipeline>> = ({
 }) => {
   const bindGroupLayouts = [sharedLayout, inputLayoutOf({ device, gpu })];
   const fragment = device.createShaderModule({ code: gpu.code });
-  return device.createRenderPipelineAsync({
-    layout: device.createPipelineLayout({ bindGroupLayouts }),
-    vertex: { module: vertex, entryPoint: ENTRY },
-    fragment: { module: fragment, entryPoint: ENTRY, targets: [{ format }] },
-    primitive: { topology: "triangle-list" },
+  const layout = device.createPipelineLayout({ bindGroupLayouts });
+  return Effect.tryPromise({
+    try: () =>
+      device.createRenderPipelineAsync({
+        layout,
+        vertex: { module: vertex, entryPoint: ENTRY },
+        fragment: { module: fragment, entryPoint: ENTRY, targets: [{ format }] },
+        primitive: { topology: "triangle-list" },
+      }),
+    catch: unavailable("pipeline"),
   });
 };
 
@@ -159,43 +157,39 @@ const requestAdapter: Effect.Effect<GPUAdapter, GpuUnavailable> = Effect.gen(
 export const setUp: Fn<
   Readonly<{ passes: readonly Pass[]; gpu: GpuEffect }>,
   Effect.Effect<Setup, GpuUnavailable>
-> = ({ passes, gpu }) =>
-  Effect.gen(function* requestGpu() {
-    const adapter = yield* requestAdapter;
-    const device = yield* Effect.tryPromise({
-      try: () => adapter.requestDevice(),
-      catch: unavailable("device"),
-    });
-    const format = navigator.gpu.getPreferredCanvasFormat();
-    const sharedLayout = sharedLayoutOf(device);
-    const vertex = device.createShaderModule({ code: VERTEX });
-    const pipelines = yield* Effect.forEach(
-      Arr.zip(passes, gpu.passes),
-      ([pass, code]) =>
-        Effect.tryPromise({
-          try: () =>
-            pipelineOf({
-              device,
-              sharedLayout,
-              vertex,
-              gpu: code,
-              format: formatOf({ pass, screen: format }),
-            }),
-          catch: unavailable("pipeline"),
-        }),
-      { concurrency: "unbounded" },
-    );
-    const computeLayout = computeLayoutOf(device);
-    const computePipelines = yield* Effect.tryPromise({
-      try: () => computePipelinesOf({ device, layout: computeLayout, computes: gpu.computes }),
-      catch: unavailable("compute"),
-    });
-    const computes = Arr.zipWith(computePipelines, gpu.computes, (pipeline, { workgroups }) => ({
-      pipeline,
-      workgroups,
-    }));
-    return { device, format, sharedLayout, pipelines, computeLayout, computes };
+> = Effect.fn(function* setUp({ passes, gpu }) {
+  const adapter = yield* requestAdapter;
+  const device = yield* Effect.tryPromise({
+    try: () => adapter.requestDevice(),
+    catch: unavailable("device"),
   });
+  const format = navigator.gpu.getPreferredCanvasFormat();
+  const sharedLayout = sharedLayoutOf(device);
+  const vertex = device.createShaderModule({ code: VERTEX });
+  const pipelines = yield* Effect.forEach(
+    Arr.zip(passes, gpu.passes),
+    ([pass, code]) =>
+      pipelineOf({
+        device,
+        sharedLayout,
+        vertex,
+        gpu: code,
+        format: formatOf({ pass, screen: format }),
+      }),
+    { concurrency: "unbounded" },
+  );
+  const computeLayout = computeLayoutOf(device);
+  const computePipelines = yield* computePipelinesOf({
+    device,
+    layout: computeLayout,
+    computes: gpu.computes,
+  });
+  const computes = Arr.zipWith(computePipelines, gpu.computes, (pipeline, { workgroups }) => ({
+    pipeline,
+    workgroups,
+  }));
+  return { device, format, sharedLayout, pipelines, computeLayout, computes };
+});
 
 export const extentOf: Fn<Size, GPUExtent3DDict> = ([width, height]) => ({ width, height });
 
@@ -217,7 +211,7 @@ const targetCount: Fn<Pass, number> = (pass) => {
   if (pass.persistent) {
     return PING_PONG;
   }
-  return SINGLE;
+  return TARGETS_WITHOUT_FEEDBACK;
 };
 
 export const targetsOf: Fn<
@@ -241,5 +235,3 @@ export const blockOf: Fn<Readonly<{ device: GPUDevice; bytes: number }>, GPUBuff
     size: bytes,
     usage: Num.sumAll([GPUBufferUsage.STORAGE, GPUBufferUsage.COPY_DST]),
   });
-
-export type { GpuUnavailable };

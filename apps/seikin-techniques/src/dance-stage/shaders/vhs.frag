@@ -1,4 +1,4 @@
-// note: 色のにじみ、走査線、上下に流れるトラッキングの乱れ、テープのノイズを重ねる。
+#pragma note 色のにじみ、走査線、上下に流れるトラッキングの乱れ、テープのノイズを重ねる。
 void main() {
   float wobble = (noise(vec2(uv.y * 40.0, time * 2.0)) - 0.5) * 0.004;
   float band = smoothstep(0.0, 0.04, abs(uv.y - fract(time * 0.15)));

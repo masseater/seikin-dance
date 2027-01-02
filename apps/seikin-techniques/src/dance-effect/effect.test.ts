@@ -6,12 +6,12 @@ import { parseEffect } from "./effect.ts";
 /** @hime5 seikin-techniques.effect.test.source */
 const source = pipe(
   [
-    "// note: 確かめ用",
-    "// pass: life persistent",
+    "#pragma note 確かめ用",
+    "#pragma pass life persistent",
     "void main() {}",
-    "// pass: glow",
+    "#pragma pass glow",
     "void main() {}",
-    "// pass:",
+    "#pragma pass",
     "void main() {}",
   ],
   Arr.join("\n"),
@@ -37,7 +37,7 @@ test("パスの本文には入力の宣言を書かない", () => {
 
 /** @hime5 seikin-techniques.effect.test.history-source */
 const historySource = pipe(
-  ["// note: 確かめ用", "// uses: history", "void main() {}"],
+  ["#pragma note 確かめ用", "#pragma uses history", "void main() {}"],
   Arr.join("\n"),
 );
 

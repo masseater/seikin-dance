@@ -13,7 +13,7 @@ import { articleOf, articleTitles, techniqueOf } from "#/technique/index.ts";
  * @hime5 seikin-techniques.route-pages.route-pages
  * @stability experimental
  */
-export const routePages: Parameters<typeof pages<typeof AppRoute, "private">>[1]["pages"] = {
+export const routePages: Parameters<typeof pages<typeof AppRoute>>[1]["pages"] = {
   Index: page(SeikinIndexPage, { head: seikinIndexSummary }),
   Article: page(ArticlePage, {
     props: ({ params }) => ({ article: Option.getOrThrow(articleOf(params.article)) }),

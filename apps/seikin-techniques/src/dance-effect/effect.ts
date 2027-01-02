@@ -1,4 +1,4 @@
-import { Array as Arr, Option, String as Str, pipe } from "effect";
+import { Array as Arr, Option, String as Str, pipe, Number as Num } from "effect";
 
 /** @hime5 seikin-techniques.dance-effect.effect.pass */
 export type Pass = Readonly<{
@@ -32,19 +32,19 @@ export type DanceEffect = Readonly<{
 }>;
 
 /** @hime5 seikin-techniques.effect.note */
-const NOTE = "// note:";
+const NOTE = "#pragma note";
 
 /** @hime5 seikin-techniques.effect.pass */
-const PASS = "// pass:";
+const PASS = "#pragma pass";
 
 /** @hime5 seikin-techniques.effect.text */
-const TEXT = "// text:";
+const TEXT = "#pragma text";
 
 /** @hime5 seikin-techniques.effect.glyphs */
-const GLYPHS = "// glyphs:";
+const GLYPHS = "#pragma glyphs";
 
 /** @hime5 seikin-techniques.effect.uses */
-const USES = "// uses:";
+const USES = "#pragma uses";
 
 /** @hime5 seikin-techniques.effect.history */
 const HISTORY = "history";
@@ -69,11 +69,8 @@ const passOf = ({ header, lines }: Draft): Unlinked => {
   };
 };
 
-/** @hime5 seikin-techniques.effect.next */
-const NEXT = 1;
-
-/** @hime5 seikin-techniques.effect.first */
-const FIRST = 0;
+/** @hime5 seikin-techniques.effect.body-start */
+const BODY_START = 0;
 
 const isPass = Str.startsWith(PASS);
 
@@ -88,7 +85,7 @@ const draftsOf = (lines: readonly string[]): readonly Draft[] => {
         Option.liftPredicate(line, isPass),
         Option.map((found): Header => ({
           header: Str.slice(PASS.length)(found),
-          start: index + NEXT,
+          start: Num.increment(index),
         })),
         Option.toArray,
       ),
@@ -97,7 +94,7 @@ const draftsOf = (lines: readonly string[]): readonly Draft[] => {
   return pipe(
     headers,
     Arr.match({
-      onEmpty: (): readonly Header[] => [{ header: "", start: FIRST }],
+      onEmpty: (): readonly Header[] => [{ header: "", start: BODY_START }],
       onNonEmpty: (found): readonly Header[] => found,
     }),
     Arr.map(({ header, start }) => ({

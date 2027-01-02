@@ -2,7 +2,6 @@ import { verbatim } from "@r_masseater/plover";
 import { Heading, Link, Stack, Text } from "@r_masseater/plover/ui";
 import type { Html } from "effect/ui/html";
 
-import { BASE_PATH } from "#/config/index.ts";
 import { messages } from "#/messages.ts";
 import { articleTitles } from "#/technique/index.ts";
 import type { Article } from "#/technique/index.ts";
@@ -15,7 +14,7 @@ export const articleHeader = <Msg>(
   Stack(html.header, { gap: "md" }).children(
     Text(html.p, { size: "xs", caps: true, quiet: true }).children(messages.text("aiWritten")),
     Heading(html, { level: 1, size: "xl" }).children(verbatim(articleTitles[article])),
-    Text(Link(html, { href: `${BASE_PATH}/`, quiet: true }), { size: "sm" }).children(
+    Text(Link(html, { href: "/", quiet: true }), { size: "sm" }).children(
       messages.text("collectionTitle"),
     ),
   );

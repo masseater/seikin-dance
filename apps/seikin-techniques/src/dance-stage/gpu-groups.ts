@@ -1,18 +1,16 @@
-import { Array as Arr, Option, pipe } from "effect";
+import { Array as Arr, Option, pipe, Number as Num } from "effect";
+import type { MutableRef } from "effect";
 
 import type { GpuPass, Pass } from "#/dance-effect/index.ts";
 
 import type { Fn } from "./fn.ts";
 import type { Size } from "./gl.ts";
-import { GROUPS, PING_PONG, SHARED, SINGLE } from "./gpu-setup.ts";
+import { GROUPS, PING_PONG, SHARED, TARGETS_WITHOUT_FEEDBACK } from "./gpu-setup.ts";
 import type { Setup } from "./gpu-setup.ts";
-import type { Asset } from "./renderer.ts";
-
-/** @hime5 seikin-techniques.gpu-groups.next */
-const NEXT = 1;
+import type { TextureName } from "./renderer.ts";
 
 /** @hime5 seikin-techniques.dance-stage.gpu-groups.images */
-export type Images = Record<Asset, GPUTexture> & { dance: GPUTexture };
+export type Images = Readonly<Record<TextureName, MutableRef.MutableRef<GPUTexture>>>;
 
 /** @hime5 seikin-techniques.dance-stage.gpu-groups.stage */
 export type Stage = Readonly<{
@@ -38,7 +36,7 @@ export type Context = Readonly<{
   stages: readonly Stage[];
   data: Float32Array;
   lastPose: Float32Array;
-  clock: { tick: number };
+  tick: MutableRef.MutableRef<number>;
 }>;
 
 /** @hime5 seikin-techniques.dance-stage.gpu-groups.sizes */
@@ -47,20 +45,21 @@ export type Sizes = Readonly<{ offscreen: Size; screen: Size }>;
 export const writeTarget: Fn<
   Readonly<{ stage: Stage; tick: number }>,
   Option.Option<GPUTexture>
-> = ({ stage, tick }) => Arr.get(stage.targets, tick % Math.max(stage.targets.length, SINGLE));
+> = ({ stage, tick }) =>
+  Arr.get(stage.targets, tick % Math.max(stage.targets.length, TARGETS_WITHOUT_FEEDBACK));
 
 const readTarget: Fn<
   Readonly<{ stage: Stage; tick: number; previous: boolean }>,
   Option.Option<GPUTexture>
 > = ({ stage, tick, previous }) => {
   if (stage.pass.persistent && previous) {
-    return Arr.get(stage.targets, (tick + NEXT) % PING_PONG);
+    return Arr.get(stage.targets, Num.increment(tick) % PING_PONG);
   }
   return writeTarget({ stage, tick });
 };
 
 const inputTexture: Fn<Readonly<{ context: Context; index: number; name: string }>, GPUTexture> = ({
-  context: { stages, clock, images },
+  context: { stages, tick, images },
   index,
   name,
 }) =>
@@ -68,10 +67,10 @@ const inputTexture: Fn<Readonly<{ context: Context; index: number; name: string 
     Arr.findFirstIndex(stages, (other) => Option.contains(other.pass.target, name)),
     Option.flatMap((position) =>
       Option.flatMap(Arr.get(stages, position), (other) =>
-        readTarget({ stage: other, tick: clock.tick, previous: position >= index }),
+        readTarget({ stage: other, tick: tick.current, previous: position >= index }),
       ),
     ),
-    Option.getOrElse(() => images.history),
+    Option.getOrElse(() => images.history.current),
   );
 
 export const sharedGroup: Fn<Readonly<{ context: Context; stage: Stage }>, GPUBindGroup> = ({
@@ -83,9 +82,9 @@ export const sharedGroup: Fn<Readonly<{ context: Context; stage: Stage }>, GPUBi
     entries: [
       { binding: SHARED.block, resource: { buffer: stage.block } },
       { binding: SHARED.sampler, resource: sampler },
-      { binding: SHARED.dance, resource: images.dance.createView() },
-      { binding: SHARED.history, resource: images.history.createView() },
-      { binding: SHARED.glyphs, resource: images.glyphs.createView() },
+      { binding: SHARED.dance, resource: images.dance.current.createView() },
+      { binding: SHARED.history, resource: images.history.current.createView() },
+      { binding: SHARED.glyphs, resource: images.glyphs.current.createView() },
       { binding: SHARED.density, resource: { buffer: density } },
     ],
   });

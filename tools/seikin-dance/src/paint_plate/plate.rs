@@ -9,7 +9,7 @@ const PERSON_KERNEL: usize = 61;
 const PERSON_THRESHOLD: u8 = 8;
 const ENOUGH: usize = 8;
 const HOLE_KERNEL: usize = 9;
-const INPAINT_RADIUS: usize = 9;
+const INPAINT_RADIUS: isize = 9;
 const CHANNELS: usize = 3;
 
 fn spread(source: &[u8], length: usize, stride: usize, radius: usize, target: &mut [u8]) {
@@ -46,7 +46,7 @@ fn middle(values: &mut [u8]) -> u8 {
     if values.len() % 2 == 1 {
         values[half]
     } else {
-        u16::midpoint(u16::from(values[half - 1]), u16::from(values[half])) as u8
+        u8::midpoint(values[half - 1], values[half])
     }
 }
 

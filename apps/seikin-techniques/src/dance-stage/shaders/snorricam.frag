@@ -1,4 +1,4 @@
-// note: 胴の中心と肩の傾きにカメラを固定する。人物は画面の真ん中に止まったまま、部屋のほうが揺れて回る。
+#pragma note 胴の中心と肩の傾きにカメラを固定する。人物は画面の真ん中に止まったまま、部屋のほうが揺れて回る。
 void main() {
   vec2 center = bodyCenter();
   vec2 shoulder = joint(12) - joint(11);

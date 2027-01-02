@@ -1,5 +1,5 @@
-// note: 2 つの物質が混ざり合って広がる式を毎コマ 1 歩ずつ計算し、生き物の模様のような斑点や縞を育てる。種は踊る人の形の中に 8 秒ごとにまき直す。
-// pass: field persistent
+#pragma note 2 つの物質が混ざり合って広がる式を毎コマ 1 歩ずつ計算し、生き物の模様のような斑点や縞を育てる。種は踊る人の形の中に 8 秒ごとにまき直す。
+#pragma pass field persistent
 void main() {
   vec2 px = 1.0 / resolution * 2.0;
   vec4 here = read(field, uv);
@@ -20,7 +20,7 @@ void main() {
   b += lap.y * 0.5 + abb - (kill + feed) * b;
   outColor = vec4(clamp(a, 0.0, 1.0), clamp(b, 0.0, 1.0), 0.0, cycle / 255.0);
 }
-// pass:
+#pragma pass
 void main() {
   float b = read(field, uv).g;
   vec3 c = mix(vec3(0.95, 0.9, 0.8), vec3(0.15, 0.1, 0.25), smoothstep(0.1, 0.3, b));

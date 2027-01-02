@@ -1,4 +1,4 @@
-// note: 左半分に関節へ反射の印を付けた踊る人を、右半分にその動きを移した丸い部品の CG の体を並べる。左で手を上げると、右の体も同時に同じ形になる。
+#pragma note 左半分に関節へ反射の印を付けた踊る人を、右半分にその動きを移した丸い部品の CG の体を並べる。左で手を上げると、右の体も同時に同じ形になる。
 float capsule(vec2 p, vec2 a, vec2 b, float r) { return segment(p, a, b) - r; }
 void main() {
   vec2 shift = vec2(0.25, 0.0);

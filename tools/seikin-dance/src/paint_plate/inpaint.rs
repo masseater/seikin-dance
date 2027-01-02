@@ -1,6 +1,8 @@
 use std::cmp::Reverse;
 use std::collections::BinaryHeap;
 
+use num_traits::ToPrimitive;
+
 use crate::config::{HEIGHT, WIDTH};
 
 const CHANNELS: usize = 3;
@@ -22,8 +24,17 @@ struct March<'a> {
 }
 
 fn at(y: isize, x: isize) -> Option<usize> {
-    let inside = y >= 0 && x >= 0 && y < HEIGHT as isize && x < WIDTH as isize;
-    inside.then(|| y as usize * WIDTH + x as usize)
+    let (row, column) = (usize::try_from(y).ok()?, usize::try_from(x).ok()?);
+    (row < HEIGHT && column < WIDTH).then_some(row * WIDTH + column)
+}
+
+fn place(index: usize) -> (isize, isize) {
+    let signed = |value: usize| isize::try_from(value).expect("画素の位置は isize に収まる");
+    (signed(index / WIDTH), signed(index % WIDTH))
+}
+
+fn single(value: isize) -> f32 {
+    value.to_f32().expect("整数は f32 に変わる")
 }
 
 impl March<'_> {
@@ -76,12 +87,12 @@ impl March<'_> {
         let mut total = 0.0_f32;
         for k in y - self.radius..=y + self.radius {
             for l in x - self.radius..=x + self.radius {
-                let (dy, dx) = ((y - k) as f32, (x - l) as f32);
+                let (dy, dx) = (single(y - k), single(x - l));
                 let length = dy * dy + dx * dx;
                 let Some(other) = self.filled(k, l) else {
                     continue;
                 };
-                if length > (self.radius * self.radius) as f32 {
+                if length > single(self.radius * self.radius) {
                     continue;
                 }
                 let distance = 1.0 / (length * length.sqrt());
@@ -103,22 +114,22 @@ impl March<'_> {
             return;
         }
         for (channel, (color, across, down)) in sums.into_iter().enumerate() {
-            let lean = (across + down) / ((across * across + down * down).sqrt() + 1e-20);
+            let lean = (across + down) / (across.hypot(down) + 1e-20);
             let value = color / total + lean + 0.5;
-            self.colors[index * CHANNELS + channel] = value.clamp(0.0, 255.0) as u8;
+            self.colors[index * CHANNELS + channel] = value.clamp(0.0, 255.0).to_u8().unwrap_or(0);
         }
     }
 }
 
 fn band(states: &[State], index: usize) -> bool {
-    let (y, x) = ((index / WIDTH) as isize, (index % WIDTH) as isize);
+    let (y, x) = place(index);
     states[index] == State::Known
         && NEIGHBORS
             .iter()
             .any(|(dy, dx)| at(y + dy, x + dx).is_some_and(|near| states[near] == State::Inside))
 }
 
-pub fn telea(colors: &mut [u8], holes: &[u8], radius: usize) {
+pub fn telea(colors: &mut [u8], holes: &[u8], radius: isize) {
     let mut states: Vec<State> = holes
         .iter()
         .map(|&hole| {
@@ -145,11 +156,11 @@ pub fn telea(colors: &mut [u8], holes: &[u8], radius: usize) {
         colors,
         states,
         times,
-        radius: radius as isize,
+        radius,
     };
     while let Some(Reverse((_, index))) = heap.pop() {
         march.states[index] = State::Known;
-        let (y, x) = ((index / WIDTH) as isize, (index % WIDTH) as isize);
+        let (y, x) = place(index);
         for (dy, dx) in NEIGHBORS {
             let Some(next) = at(y + dy, x + dx) else {
                 continue;
@@ -172,7 +183,9 @@ mod tests {
 
     fn ramp() -> Vec<u8> {
         (0..PIXELS)
-            .flat_map(|index| [(index % WIDTH / 4) as u8; CHANNELS])
+            .flat_map(|index| {
+                [u8::try_from(index % WIDTH / 4).expect("幅の 4 分の 1 は 255 以下"); CHANNELS]
+            })
             .collect()
     }
 

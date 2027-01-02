@@ -132,13 +132,11 @@ export const gpuEffectOf = (read: Read, path: string): Effect.Effect<GpuEffect> 
   );
 };
 
-const moduleOf = (read: Read, path: string): Promise<string> =>
-  Effect.runPromise(
-    gpuEffectOf(read, path).pipe(
-      Effect.flatMap(encodeJson),
-      Effect.map((json) => `export default ${json};`),
-    ),
-  );
+const moduleOf = Effect.fn(function* moduleOf(read: Read, path: string) {
+  const effect = yield* gpuEffectOf(read, path);
+  const json = yield* encodeJson(effect);
+  return `export default ${json};`;
+});
 
 export const danceShaders = (): Plugin => ({
   name: "dance-shaders",
@@ -151,7 +149,7 @@ export const danceShaders = (): Plugin => ({
       Option.map((path) => {
         this.addWatchFile(path);
         this.addWatchFile(computePathOf(path));
-        return moduleOf((file) => fs.readFile(file), path);
+        return Effect.runPromise(moduleOf((file) => fs.readFile(file), path));
       }),
       Option.getOrUndefined,
     );

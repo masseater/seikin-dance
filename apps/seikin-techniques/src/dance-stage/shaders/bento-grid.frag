@@ -1,6 +1,6 @@
-// note: 角の丸い箱を格子に並べ、大きな箱に踊る人、小さな箱に拍の数、音量の棒、帯域の棒、題名を入れる。箱は拍ごとに 1 つずつ軽く浮く。
-// text: SEIKIN DANCE
-// text: 拍の数
+#pragma note 角の丸い箱を格子に並べ、大きな箱に踊る人、小さな箱に拍の数、音量の棒、帯域の棒、題名を入れる。箱は拍ごとに 1 つずつ軽く浮く。
+#pragma text SEIKIN DANCE
+#pragma text 拍の数
 float box(vec2 p, vec2 a, vec2 b, float r) {
   vec2 c = (a + b) * 0.5;
   vec2 s = (b - a) * 0.5;

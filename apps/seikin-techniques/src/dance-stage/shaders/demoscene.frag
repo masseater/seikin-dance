@@ -1,5 +1,5 @@
-// note: 回りながら拡大縮小する市松模様の背景、波打って流れる文字、上下に弾む色の横縞を、踊る人と一緒に 1 画面に詰め込む。小さなプログラムで見せ合う作品の定番の組み合わせである。
-// glyphs: SEIKINDANCE＊GREET
+#pragma note 回りながら拡大縮小する市松模様の背景、波打って流れる文字、上下に弾む色の横縞を、踊る人と一緒に 1 画面に詰め込む。小さなプログラムで見せ合う作品の定番の組み合わせである。
+#pragma glyphs SEIKINDANCE＊GREET
 void main() {
   float zoom = 1.5 + sin(time * 0.7);
   vec2 q = rot((uv - 0.5) * vec2(aspect(), 1.0), time * 0.4) * zoom * 6.0;

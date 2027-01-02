@@ -1,10 +1,18 @@
-import { Array as Arr, Option, Record as Rec, pipe } from "effect";
+import {
+  Array as Arr,
+  Option,
+  Record as Rec,
+  pipe,
+  Effect,
+  MutableRef,
+  Number as Num,
+} from "effect";
 
 import type { Pass } from "#/dance-effect/index.ts";
 
 import type { Fn } from "./fn.ts";
 import { contextOf, link, makeBuffer, makeQuad, makeTexture } from "./gl.ts";
-import type { Buffer, Gl, Size } from "./gl.ts";
+import type { Buffer, Size } from "./gl.ts";
 
 /** @hime5 seikin-techniques.renderer.quad-vertices */
 const QUAD_VERTICES = 4;
@@ -27,11 +35,8 @@ export const TEXT_ROWS = 8;
 /** @hime5 seikin-techniques.renderer.ping-pong */
 const PING_PONG = 2;
 
-/** @hime5 seikin-techniques.renderer.single */
-const SINGLE = 1;
-
-/** @hime5 seikin-techniques.renderer.next */
-const NEXT = 1;
+/** @hime5 seikin-techniques.renderer.buffers-without-feedback */
+const BUFFERS_WITHOUT_FEEDBACK = 1;
 
 /** @hime5 seikin-techniques.renderer.first-tick */
 const FIRST_TICK = 0;
@@ -55,8 +60,9 @@ export type Frame = Readonly<{
   beatCount: number;
 }>;
 
-/** @hime5 seikin-techniques.dance-stage.renderer.asset */
-export type Asset = "history" | "glyphs";
+export type TextureName = keyof typeof UNITS;
+
+export type Asset = Exclude<TextureName, "dance">;
 
 /** @hime5 seikin-techniques.dance-stage.renderer.source */
 export type Source = HTMLImageElement | HTMLCanvasElement;
@@ -66,19 +72,19 @@ type Stage = Readonly<{ pass: Pass; program: WebGLProgram; buffers: readonly Buf
 
 /** @hime5 seikin-techniques.dance-stage.renderer.context */
 type Context = Readonly<{
-  gl: Gl;
+  gl: WebGL2RenderingContext;
   size: Size;
   quad: WebGLBuffer;
-  textures: Readonly<Record<keyof typeof UNITS, WebGLTexture>>;
+  textures: Readonly<Record<TextureName, WebGLTexture>>;
   textWidths: Float32Array;
   lastPose: Float32Array;
   stages: readonly Stage[];
-  clock: { tick: number };
+  tick: MutableRef.MutableRef<number>;
 }>;
 
 /** @hime5 seikin-techniques.dance-stage.renderer.renderer */
 export type Renderer = Readonly<{
-  draw: Fn<Readonly<{ video: HTMLVideoElement; frame: Frame }>, void>;
+  draw: Fn<Readonly<{ video: HTMLVideoElement; frame: Frame }>, Effect.Effect<void>>;
   upload: Fn<Readonly<{ asset: Asset; source: Source }>, void>;
   setTextWidths: Fn<readonly number[], void>;
   dispose: () => void;
@@ -90,11 +96,10 @@ type UniformInput = Readonly<{ location: WebGLUniformLocation; texture: WebGLTex
 /** @hime5 seikin-techniques.dance-stage.renderer.stage-input */
 type StageInput = Readonly<{ context: Context; stage: Stage; index: number; frame: Frame }>;
 
-const buffersOf: Fn<Readonly<{ gl: Gl; pass: Pass; size: Size }>, readonly Buffer[]> = ({
-  gl,
-  pass,
-  size,
-}) => {
+const buffersOf: Fn<
+  Readonly<{ gl: WebGL2RenderingContext; pass: Pass; size: Size }>,
+  readonly Buffer[]
+> = ({ gl, pass, size }) => {
   if (Option.isNone(pass.target)) {
     return [];
   }
@@ -107,20 +112,20 @@ const buffersOf: Fn<Readonly<{ gl: Gl; pass: Pass; size: Size }>, readonly Buffe
 const writeBuffer: Fn<Readonly<{ stage: Stage; tick: number }>, Option.Option<Buffer>> = ({
   stage,
   tick,
-}) => Arr.get(stage.buffers, tick % Math.max(stage.buffers.length, SINGLE));
+}) => Arr.get(stage.buffers, tick % Math.max(stage.buffers.length, BUFFERS_WITHOUT_FEEDBACK));
 
 const readBuffer: Fn<
   Readonly<{ stage: Stage; tick: number; previous: boolean }>,
   Option.Option<Buffer>
 > = ({ stage, tick, previous }) => {
   if (stage.pass.persistent && previous) {
-    return Arr.get(stage.buffers, (tick + NEXT) % PING_PONG);
+    return Arr.get(stage.buffers, Num.increment(tick) % PING_PONG);
   }
   return writeBuffer({ stage, tick });
 };
 
 const inputsOf: Fn<StageInput, readonly UniformInput[]> = ({
-  context: { gl, stages, clock },
+  context: { gl, stages, tick },
   stage: { program },
   index,
 }) =>
@@ -130,7 +135,7 @@ const inputsOf: Fn<StageInput, readonly UniformInput[]> = ({
       pipe(
         Option.all({
           name: other.pass.target,
-          buffer: readBuffer({ stage: other, tick: clock.tick, previous: position >= index }),
+          buffer: readBuffer({ stage: other, tick: tick.current, previous: position >= index }),
         }),
         Option.flatMap(({ name, buffer }) =>
           pipe(
@@ -180,9 +185,9 @@ const setFrame: Fn<StageInput, void> = ({
 };
 
 const drawStage: Fn<StageInput, void> = (input) => {
-  const { gl, size, clock } = input.context;
+  const { gl, size, tick } = input.context;
   const target = pipe(
-    writeBuffer({ stage: input.stage, tick: clock.tick }),
+    writeBuffer({ stage: input.stage, tick: tick.current }),
     Option.map(({ framebuffer }) => framebuffer),
     Option.getOrNull,
   );
@@ -195,11 +200,10 @@ const drawStage: Fn<StageInput, void> = (input) => {
   gl.drawArrays(gl.TRIANGLE_STRIP, ORIGIN, QUAD_VERTICES);
 };
 
-const bindTexture: Fn<Readonly<{ gl: Gl; unit: number; texture: WebGLTexture }>, void> = ({
-  gl,
-  unit,
-  texture,
-}) => {
+const bindTexture: Fn<
+  Readonly<{ gl: WebGL2RenderingContext; unit: number; texture: WebGLTexture }>,
+  void
+> = ({ gl, unit, texture }) => {
   gl.activeTexture(gl.TEXTURE0 + unit);
   gl.bindTexture(gl.TEXTURE_2D, texture);
 };
@@ -219,22 +223,23 @@ const upload: Fn<Readonly<{ context: Context; unit: number; source: TexImageSour
   gl.texImage2D(gl.TEXTURE_2D, ORIGIN, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
 };
 
-const draw: Fn<Readonly<{ context: Context; video: HTMLVideoElement; frame: Frame }>, void> = ({
-  context,
-  video,
-  frame,
-}) => {
-  bindTextures(context);
-  upload({ context, unit: UNITS.dance, source: video });
-  if (context.clock.tick === FIRST_TICK) {
+const draw = Effect.fn(function* draw(
+  context: Context,
+  { video, frame }: Parameters<Renderer["draw"]>[0],
+) {
+  yield* Effect.sync(() => {
+    bindTextures(context);
+    upload({ context, unit: UNITS.dance, source: video });
+    if (context.tick.current === FIRST_TICK) {
+      context.lastPose.set(frame.pose);
+    }
+    for (const [index, stage] of context.stages.entries()) {
+      drawStage({ context, stage, index, frame });
+    }
     context.lastPose.set(frame.pose);
-  }
-  for (const [index, stage] of context.stages.entries()) {
-    drawStage({ context, stage, index, frame });
-  }
-  context.lastPose.set(frame.pose);
-  context.clock.tick += NEXT;
-};
+    MutableRef.increment(context.tick);
+  });
+});
 
 const dispose: Fn<Context, void> = ({ gl, stages, textures, quad }) => {
   for (const { program, buffers } of stages) {
@@ -271,7 +276,7 @@ const contextFor: Fn<Readonly<{ canvas: HTMLCanvasElement; passes: readonly Pass
         buffers: buffersOf({ gl, pass, size }),
       })),
     ),
-    clock: { tick: FIRST_TICK },
+    tick: MutableRef.make(FIRST_TICK),
   };
 };
 
@@ -281,9 +286,7 @@ export const createRenderer: Fn<
 > = (input) => {
   const context = contextFor(input);
   return {
-    draw: ({ video, frame }): void => {
-      draw({ context, video, frame });
-    },
+    draw: (shown) => draw(context, shown),
     upload: ({ asset, source }): void => {
       bindTexture({ gl: context.gl, unit: UNITS[asset], texture: context.textures[asset] });
       upload({ context, unit: UNITS[asset], source });

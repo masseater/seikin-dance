@@ -25,16 +25,17 @@ const leadOf = (node: RootContent): Option.Option<Image | MdxJsxFlowElement> => 
   return Option.none();
 };
 
-const prioritize = (node: Image | MdxJsxFlowElement): void => {
+/** @stability experimental */
+export const remarkLeadImage: Plugin<[], Root> = () => (tree) => {
+  const lead = pipe(tree.children, Arr.findFirst(leadOf));
+  if (Option.isNone(lead)) {
+    return;
+  }
+  const node = lead.value;
   if (node.type === "image") {
     const data = node.data ?? {};
     node.data = { ...data, hProperties: { ...data.hProperties, [PRIORITY.name]: PRIORITY.value } };
     return;
   }
   node.attributes.push({ type: "mdxJsxAttribute", ...PRIORITY });
-};
-
-/** @stability experimental */
-export const remarkLeadImage: Plugin<[], Root> = () => (tree) => {
-  Option.map(pipe(tree.children, Arr.findFirst(leadOf)), prioritize);
 };

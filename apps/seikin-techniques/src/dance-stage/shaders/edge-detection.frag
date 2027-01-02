@@ -1,4 +1,4 @@
-// note: Sobel フィルタで明るさの変わり目を拾い、白い紙に黒い線で描いた線画にする。
+#pragma note Sobel フィルタで明るさの変わり目を拾い、白い紙に黒い線で描いた線画にする。
 void main() {
   vec2 px = 1.0 / resolution;
   float gx = 0.0;

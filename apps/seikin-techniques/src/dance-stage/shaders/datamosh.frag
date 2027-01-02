@@ -1,5 +1,5 @@
-// note: 3 秒ごとにだけ本物の画を入れ、それ以外のフレームは前の画を明るさの変化の向きへ押し流して作る。
-// pass: mosh persistent
+#pragma note 3 秒ごとにだけ本物の画を入れ、それ以外のフレームは前の画を明るさの変化の向きへ押し流して作る。
+#pragma pass mosh persistent
 void main() {
   float key = step(fract(time / 3.0), 0.02);
   vec2 px = 1.0 / resolution;
@@ -10,5 +10,5 @@ void main() {
   vec3 moshed = read(mosh, uv - flow).rgb;
   outColor = vec4(mix(moshed, rgb(uv), max(key, 0.02)), 1.0);
 }
-// pass:
+#pragma pass
 void main() { outColor = read(mosh, uv); }

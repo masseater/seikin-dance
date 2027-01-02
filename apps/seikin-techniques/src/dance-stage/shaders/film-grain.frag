@@ -1,4 +1,4 @@
-// note: 粒子のノイズ、縦に走る傷、ちらつく露出、セピアの色かぶりで古いフィルムにする。
+#pragma note 粒子のノイズ、縦に走る傷、ちらつく露出、セピアの色かぶりで古いフィルムにする。
 void main() {
   float flick = 0.92 + 0.08 * hash(vec2(floor(time * 24.0), 0.0));
   vec3 c = vec3(luma(rgb(uv))) * vec3(1.07, 0.98, 0.82) * flick;

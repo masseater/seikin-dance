@@ -1,9 +1,11 @@
-import { Array as Arr, Number as Num, pipe } from "effect";
+import { Array as Arr, Effect, Number as Num } from "effect";
 
 import { SCREEN } from "#/dance-effect/index.ts";
 import type { GpuCompute } from "#/dance-effect/index.ts";
 
 import type { Fn } from "./fn.ts";
+import { unavailable } from "./gpu-unavailable.ts";
+import type { GpuUnavailable } from "./gpu-unavailable.ts";
 
 /** @hime5 seikin-techniques.gpu-compute.entry */
 const ENTRY = "main";
@@ -47,19 +49,21 @@ export const computeLayoutOf: Fn<GPUDevice, GPUBindGroupLayout> = (device) =>
 
 export const computePipelinesOf: Fn<
   Readonly<{ device: GPUDevice; layout: GPUBindGroupLayout; computes: readonly GpuCompute[] }>,
-  Promise<readonly GPUComputePipeline[]>
+  Effect.Effect<readonly GPUComputePipeline[], GpuUnavailable>
 > = ({ device, layout, computes }) => {
   const pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: [layout] });
-  return Promise.all(
-    pipe(
-      computes,
-      Arr.map(({ code }) =>
-        device.createComputePipelineAsync({
-          layout: pipelineLayout,
-          compute: { module: device.createShaderModule({ code }), entryPoint: ENTRY },
-        }),
-      ),
-    ),
+  return Effect.forEach(
+    computes,
+    ({ code }) =>
+      Effect.tryPromise({
+        try: () =>
+          device.createComputePipelineAsync({
+            layout: pipelineLayout,
+            compute: { module: device.createShaderModule({ code }), entryPoint: ENTRY },
+          }),
+        catch: unavailable("compute"),
+      }),
+    { concurrency: "unbounded" },
   );
 };
 

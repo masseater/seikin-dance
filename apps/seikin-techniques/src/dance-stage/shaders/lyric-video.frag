@@ -1,8 +1,8 @@
-// note: 曲の拍に合わせて言葉を 1 つずつ差し替え、出た瞬間だけ大きく弾ませる。拍は音声から推定した時刻を使う。
-// text: セイキン
-// text: ダンス
-// text: ひらり
-// text: くるり
+#pragma note 曲の拍に合わせて言葉を 1 つずつ差し替え、出た瞬間だけ大きく弾ませる。拍は音声から推定した時刻を使う。
+#pragma text セイキン
+#pragma text ダンス
+#pragma text ひらり
+#pragma text くるり
 void main() {
   vec3 c = rgb(uv) * 0.7;
   int row = int(mod(beatCount, 4.0));

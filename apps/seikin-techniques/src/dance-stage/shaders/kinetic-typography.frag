@@ -1,8 +1,8 @@
-// note: 拍ごとに言葉を 1 つずつ、跳ねるように大きく出して傾ける。言葉は 4 つを順に繰り返し、出た瞬間にいちばん大きく、次の拍までに縮む。
-// text: セイ
-// text: キン
-// text: ダンス
-// text: ハイ！
+#pragma note 拍ごとに言葉を 1 つずつ、跳ねるように大きく出して傾ける。言葉は 4 つを順に繰り返し、出た瞬間にいちばん大きく、次の拍までに縮む。
+#pragma text セイ
+#pragma text キン
+#pragma text ダンス
+#pragma text ハイ！
 void main() {
   vec3 c = rgb(uv) * 0.45;
   int word = int(mod(beatCount, 4.0));

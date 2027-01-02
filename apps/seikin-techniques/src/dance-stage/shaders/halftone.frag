@@ -1,4 +1,4 @@
-// note: C・M・Y・K の 4 版をそれぞれ角度を変えた網点にし、紙の上で重ね刷りしたように乗算する。
+#pragma note C・M・Y・K の 4 版をそれぞれ角度を変えた網点にし、紙の上で重ね刷りしたように乗算する。
 float dots(vec2 p, float angle, float value) {
   mat2 r = mat2(cos(angle), -sin(angle), sin(angle), cos(angle));
   vec2 q = r * p * resolution / 7.0;

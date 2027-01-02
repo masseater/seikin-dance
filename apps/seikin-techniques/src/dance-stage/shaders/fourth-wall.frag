@@ -1,5 +1,5 @@
-// note: 4 秒ごとに、顔へ寄りながら画面のこちら側へ話しかける吹き出しを出す。見ている人を作品の外から内へ引き込む。
-// text: ねえ、見てる？
+#pragma note 4 秒ごとに、顔へ寄りながら画面のこちら側へ話しかける吹き出しを出す。見ている人を作品の外から内へ引き込む。
+#pragma text ねえ、見てる？
 void main() {
   float phase = fract(time / 4.0);
   float k = smoothstep(0.5, 0.65, phase) * (1.0 - smoothstep(0.92, 1.0, phase));

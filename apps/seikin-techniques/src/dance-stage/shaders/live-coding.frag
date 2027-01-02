@@ -1,8 +1,8 @@
-// note: 左に映像を作るコードの行を並べ、2 拍ごとに 1 行ずつ書き換わったように光らせる。光った行に合わせて右の映像の加工が、色の反転、万華鏡、ずらし、色相回しと入れ替わる。
-// text: dance().invert()
-// text: dance().kaleid(6)
-// text: dance().shift(0.02)
-// text: dance().hue(time)
+#pragma note 左に映像を作るコードの行を並べ、2 拍ごとに 1 行ずつ書き換わったように光らせる。光った行に合わせて右の映像の加工が、色の反転、万華鏡、ずらし、色相回しと入れ替わる。
+#pragma text dance().invert()
+#pragma text dance().kaleid(6)
+#pragma text dance().shift(0.02)
+#pragma text dance().hue(time)
 void main() {
   int active_ = int(mod(floor(beatCount / 2.0), 4.0));
   vec2 p = uv;

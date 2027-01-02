@@ -1,4 +1,4 @@
-import { Array as Arr, Option, Record as Rec, String as Str, pipe } from "effect";
+import { Array as Arr, Option, Record as Rec, String as Str, pipe, Number as Num } from "effect";
 import type { Predicate } from "effect";
 import type {
   Heading,
@@ -18,11 +18,8 @@ import { remoteSizeOf } from "#/vite/markdown/index.ts";
 
 import { parsedMarkdown } from "./parse-markdown.ts";
 
-/** @hime5 seikin-techniques.catalog-markdown.next */
-const NEXT = 1;
-
-/** @hime5 seikin-techniques.catalog-markdown.single */
-const SINGLE = 1;
+/** @hime5 seikin-techniques.catalog-markdown.image-only-length */
+const IMAGE_ONLY_LENGTH = 1;
 
 /** @hime5 seikin-techniques.catalog-markdown.header-rows */
 const HEADER_ROWS = 1;
@@ -79,7 +76,7 @@ const linksOf: Fn<readonly PhrasingContent[], readonly CatalogExample[]> = (chil
 const imageOf: Fn<RootContent, Option.Option<Image>> = (node) =>
   pipe(
     Option.liftPredicate(node, isParagraph),
-    Option.filter(({ children }) => children.length === SINGLE),
+    Option.filter(({ children }) => children.length === IMAGE_ONLY_LENGTH),
     Option.flatMap(({ children }) => Arr.head(children)),
     Option.filter(isImage),
   );
@@ -117,8 +114,9 @@ const youtubeOf: Fn<RootContent, Option.Option<CatalogExample>> = (node) =>
     ),
   );
 
-const imageExampleAt = (body: Nodes, position: number): Option.Option<CatalogExample> =>
-  pipe(
+const imageExampleAt = (body: Nodes, position: number): Option.Option<CatalogExample> => {
+  const credit = pipe(Arr.get(body, Num.increment(position)), creditOf);
+  return pipe(
     Arr.get(body, position),
     Option.flatMap(imageOf),
     Option.map((image): CatalogExample => ({
@@ -129,21 +127,16 @@ const imageExampleAt = (body: Nodes, position: number): Option.Option<CatalogExa
         Option.getOrElse(() => ""),
       ),
       ...remoteSizeOf(image.url),
-      ...Rec.getSomes({ credit: creditOf(Arr.get(body, position + NEXT)) }),
+      ...Rec.getSomes({ credit }),
     })),
   );
+};
 
-const examplesOf = (body: Nodes): readonly CatalogExample[] =>
-  pipe(
-    body,
-    Arr.flatMap((node, position) =>
-      pipe(
-        imageExampleAt(body, position),
-        Option.orElse(() => youtubeOf(node)),
-        Option.toArray,
-      ),
-    ),
-  );
+const examplesOf = (body: Nodes): readonly CatalogExample[] => {
+  const exampleAt = (node: Nodes[number], position: number): Option.Option<CatalogExample> =>
+    Option.orElse(imageExampleAt(body, position), () => youtubeOf(node));
+  return pipe(body, Arr.map(exampleAt), Arr.getSomes);
+};
 
 const summaryOf = (body: Nodes): readonly string[] =>
   pipe(
@@ -163,7 +156,7 @@ const groupAt = (children: Nodes, index: number): string =>
 const sectionItem = (children: Nodes, index: number): CatalogItem => {
   const body = pipe(
     children,
-    Arr.drop(index + NEXT),
+    Arr.drop(Num.increment(index)),
     Arr.takeWhile((node) => !isHeading(node)),
   );
   return {

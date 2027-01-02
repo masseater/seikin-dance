@@ -1,4 +1,4 @@
-// note: 8×8 の区画ごとに色を平均し、区画の中の明暗を 2 段階に丸めて、圧縮率を極端に上げた JPEG のブロックを作る。
+#pragma note 8×8 の区画ごとに色を平均し、区画の中の明暗を 2 段階に丸めて、圧縮率を極端に上げた JPEG のブロックを作る。
 void main() {
   float size = 8.0 + 8.0 * step(0.5, fract(time / 4.0));
   vec2 cell = floor(uv * resolution / size);

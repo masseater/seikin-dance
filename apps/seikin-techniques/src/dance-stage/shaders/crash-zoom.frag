@@ -1,4 +1,4 @@
-// note: 3 秒ごとに顔へ一気に寄り、寄る途中は放射状にぶらす。寄ったあとは少し止めてから引く。
+#pragma note 3 秒ごとに顔へ一気に寄り、寄る途中は放射状にぶらす。寄ったあとは少し止めてから引く。
 void main() {
   float phase = fract(time / 3.0);
   float zoom = smoothstep(0.0, 0.08, phase) * (1.0 - smoothstep(0.6, 0.75, phase));

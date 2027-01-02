@@ -24,9 +24,9 @@ const PlayStage = Mount.make(
   (stage: HTMLElement, { slug, source }) =>
     untilUnmount(
       loadTrack.pipe(
-        Effect.map((track) =>
+        Effect.flatMap((track) =>
           Option.match(Option.fromNullOr(stage.querySelector("canvas")), {
-            onNone: () => constVoid,
+            onNone: () => Effect.succeed(constVoid),
             onSome: (canvas) =>
               startStage({ stage, canvas, slug, effect: parseEffect(source), track }),
           }),

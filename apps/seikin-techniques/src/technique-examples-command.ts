@@ -31,7 +31,6 @@ const ARTICLE = "content/video-vj-techniques.md";
 /** @hime5 seikin-techniques.technique-examples-command.output */
 const OUTPUT = "src/technique/generated/examples.json";
 
-/** @hime5 seikin-techniques.technique-examples-command.markdown-parser */
 const markdownParser = unified().use(remarkParse).use(remarkFrontmatter, ["yaml"]).use(remarkGfm);
 
 /** @hime5 seikin-techniques.technique-examples-command.wiki-hosts */
@@ -149,7 +148,7 @@ const program = Effect.gen(function* collectExamples() {
   const collected = yield* collectImages(links);
   const previous = yield* fileSystem.readFileString(OUTPUT).pipe(
     Effect.flatMap(Schema.decodeEffect(ExamplesFile)),
-    Effect.orElseSucceed((): typeof Examples.Type => ({})),
+    Effect.catchReason("PlatformError", "NotFound", () => Effect.succeed<typeof Examples.Type>({})),
   );
   const merged = Rec.toEntries({ ...previous, ...collected });
   const sorted = Rec.fromEntries(Arr.sort(merged, byUrl));

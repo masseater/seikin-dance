@@ -1,8 +1,8 @@
-// note: 画面を 4 つに分け、踊る人の映像と虹色の縞を、加算、スクリーン、乗算、差分のそれぞれで混ぜて並べる。縞はゆっくり流れ、混ぜ方による色の違いを見比べられる。
-// text: 加算
-// text: スクリーン
-// text: 乗算
-// text: 差分
+#pragma note 画面を 4 つに分け、踊る人の映像と虹色の縞を、加算、スクリーン、乗算、差分のそれぞれで混ぜて並べる。縞はゆっくり流れ、混ぜ方による色の違いを見比べられる。
+#pragma text 加算
+#pragma text スクリーン
+#pragma text 乗算
+#pragma text 差分
 void main() {
   vec2 cell = floor(uv * 2.0);
   vec2 q = fract(uv * 2.0);
