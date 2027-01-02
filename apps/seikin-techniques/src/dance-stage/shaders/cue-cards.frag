@@ -1,10 +1,10 @@
-// note: 白い紙に書いた歌詞を胸の前に持ち、拍ごとに一番前の紙を落として次の紙を見せる。落ちる紙は回りながら下へ消える。
-// text: セイ
-// text: キン
-// text: ダンス
-// text: 腕を上げ
-// text: 膝を曲げ
-// text: また上げる
+#pragma note 白い紙に書いた歌詞を胸の前に持ち、拍ごとに一番前の紙を落として次の紙を見せる。落ちる紙は回りながら下へ消える。
+#pragma text セイ
+#pragma text キン
+#pragma text ダンス
+#pragma text 腕を上げ
+#pragma text 膝を曲げ
+#pragma text また上げる
 void main() {
   vec3 c = rgb(uv);
   int card = int(mod(beatCount, 6.0));

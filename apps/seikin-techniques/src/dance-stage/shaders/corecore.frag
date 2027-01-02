@@ -1,9 +1,9 @@
-// note: 拍ごとに動画のまったく別の瞬間へ切り替え、白黒、夕焼け色、人のいない部屋、粗い粒、のどれかの見た目で断片を並べる。下には前後のつながらない字幕を 1 行ずつ出す。
-// uses: history
-// text: いつからこうなったんだろう
-// text: 明日も同じ部屋
-// text: それでも踊る
-// text: だれも見ていない
+#pragma note 拍ごとに動画のまったく別の瞬間へ切り替え、白黒、夕焼け色、人のいない部屋、粗い粒、のどれかの見た目で断片を並べる。下には前後のつながらない字幕を 1 行ずつ出す。
+#pragma uses history
+#pragma text いつからこうなったんだろう
+#pragma text 明日も同じ部屋
+#pragma text それでも踊る
+#pragma text だれも見ていない
 void main() {
   float shot = floor(beatCount);
   float offset = hash(vec2(shot, 1.0)) * 28.8;

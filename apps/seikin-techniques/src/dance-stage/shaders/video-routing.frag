@@ -1,6 +1,6 @@
-// note: 送る側のソフトの窓にカメラの生の映像を、受ける側の窓に人物を切り抜いて模様の上に重ねた映像を並べ、2 つの窓を結ぶ線の上を映像の小さなかけらが流れていくように見せる。
-// text: 送信 カメラ
-// text: 受信 合成
+#pragma note 送る側のソフトの窓にカメラの生の映像を、受ける側の窓に人物を切り抜いて模様の上に重ねた映像を並べ、2 つの窓を結ぶ線の上を映像の小さなかけらが流れていくように見せる。
+#pragma text 送信 カメラ
+#pragma text 受信 合成
 float win(vec2 p, vec2 a, vec2 b) { return step(a.x, p.x) * step(p.x, b.x) * step(a.y, p.y) * step(p.y, b.y); }
 void main() {
   vec3 c = vec3(0.16, 0.17, 0.2);

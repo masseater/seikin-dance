@@ -5,6 +5,7 @@ use std::process::{Child, Command, Stdio};
 use std::time::Duration;
 
 use anyhow::{Context, Result, anyhow, bail, ensure};
+use num_traits::ToPrimitive;
 use sha2::{Digest, Sha256};
 use tiny_http::{Header, Method, Request, Response, Server};
 use ureq::tls::{RootCerts, TlsConfig};
@@ -143,7 +144,10 @@ fn mask(body: &[u8]) -> Result<Vec<u8>> {
         .iter()
         .map(|bytes| {
             let value = f32::from_le_bytes(*bytes);
-            (value * f32::from(OPAQUE)).clamp(0.0, f32::from(OPAQUE)) as u8
+            (value * f32::from(OPAQUE))
+                .clamp(0.0, f32::from(OPAQUE))
+                .to_u8()
+                .unwrap_or(0)
         })
         .collect())
 }
@@ -232,10 +236,10 @@ pub fn detect(root: &Path, clip: &Clip) -> Result<Poses> {
     };
     let profile = tempfile::tempdir()?;
     let mut chrome = browser(&format!("http://{address}/"), profile.path())?;
-    let served = session.serve(&server);
+    let outcome = session.serve(&server);
     chrome.kill()?;
     chrome.wait()?;
-    served?;
+    outcome?;
     Ok(session.poses)
 }
 
@@ -246,18 +250,18 @@ fn store(source: &Path) -> Result<PathBuf> {
 
 pub fn cached(root: &Path, source: &Path, clip: &Clip) -> Result<Poses> {
     let directory = root.join(".cache").join(store(source)?);
-    let (masks, marks) = (directory.join("masks.gray"), directory.join("poses.json"));
-    if masks.exists() && marks.exists() {
+    let (mattes, poses) = (directory.join("masks.gray"), directory.join("poses.json"));
+    if mattes.exists() && poses.exists() {
         return Ok(Poses {
-            masks: fs::read(masks)?,
-            marks: serde_json::from_slice(&fs::read(marks)?)?,
+            masks: fs::read(mattes)?,
+            marks: serde_json::from_slice(&fs::read(poses)?)?,
         });
     }
-    let poses = detect(root, clip)?;
+    let found = detect(root, clip)?;
     fs::create_dir_all(&directory)?;
-    fs::write(masks, &poses.masks)?;
-    fs::write(marks, serde_json::to_vec(&poses.marks)?)?;
-    Ok(poses)
+    fs::write(mattes, &found.masks)?;
+    fs::write(poses, serde_json::to_vec(&found.marks)?)?;
+    Ok(found)
 }
 
 #[cfg(test)]
@@ -313,7 +317,7 @@ mod tests {
             .zip(&matte)
             .map(|(a, b)| f64::from(a.abs_diff(*b)))
             .sum::<f64>()
-            / matte.len() as f64;
+            / matte.len().to_f64().expect("画素の数は f64 に変わる");
         assert!(drift < 2.0, "マスクが平均 {drift} ずれた");
     }
 }

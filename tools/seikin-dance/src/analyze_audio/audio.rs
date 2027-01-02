@@ -3,6 +3,7 @@ use std::path::Path;
 use anyhow::{Result, ensure};
 
 use super::beat::beats;
+use super::number::real;
 use super::spectrum::{AMIN, HOP, N_FFT, SAMPLE_RATE, decibels, mel, power_spectrogram};
 use crate::clip::decode;
 use crate::config::START;
@@ -29,7 +30,7 @@ fn rms(signal: &[f64]) -> Vec<f64> {
             let from = center.saturating_sub(half);
             let to = (center + half).min(signal.len());
             let energy: f64 = signal[from..to].iter().map(|sample| sample * sample).sum();
-            (energy / N_FFT as f64).sqrt()
+            (energy / real(N_FFT)).sqrt()
         })
         .collect()
 }
@@ -67,7 +68,7 @@ pub fn analyze(source: &Path, count: usize) -> Result<Sound> {
         .collect();
     let beats = beats(&signal)
         .into_iter()
-        .map(|frame| thousandths(START + (frame * HOP) as f64 / SAMPLE_RATE as f64))
+        .map(|frame| thousandths(START + real(frame * HOP) / real(SAMPLE_RATE)))
         .collect();
     Ok(Sound {
         levels: levels(&signal, count),
@@ -78,11 +79,12 @@ pub fn analyze(source: &Path, count: usize) -> Result<Sound> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::analyze_audio::number::whole;
 
     fn tone(hz: f64, seconds: f64) -> Vec<f64> {
-        let length = (seconds * SAMPLE_RATE as f64) as usize;
+        let length = whole(seconds * real(SAMPLE_RATE));
         (0..length)
-            .map(|index| (std::f64::consts::TAU * hz * index as f64 / SAMPLE_RATE as f64).sin())
+            .map(|index| (std::f64::consts::TAU * hz * real(index) / real(SAMPLE_RATE)).sin())
             .collect()
     }
 

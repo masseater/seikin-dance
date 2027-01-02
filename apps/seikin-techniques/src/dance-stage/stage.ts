@@ -1,24 +1,14 @@
 import { Array as Arr, Effect, Option, Schema, pipe } from "effect";
 import { constVoid } from "effect/Function";
 
-import { SCREEN } from "#/dance-effect/index.ts";
 import type { DanceEffect } from "#/dance-effect/index.ts";
-import { loadGpuEffect } from "#/dance-stage/effects.ts";
 import type { DanceTrack } from "#/dance-stage/track.ts";
 
+import { rendererFor } from "./choose-renderer.ts";
 import type { Fn } from "./fn.ts";
-import type { Size } from "./gl.ts";
+import { pageFork } from "./fork.ts";
 import { drawGlyphs } from "./glyphs.ts";
-import type { Glyphs } from "./glyphs.ts";
-import { createGpuRenderer } from "./gpu.ts";
-import {
-  BANDS,
-  createRenderer,
-  emptyBands,
-  emptyPose,
-  POSE_FIELDS,
-  POSE_POINTS,
-} from "./renderer.ts";
+import { BANDS, emptyBands, emptyPose, POSE_FIELDS, POSE_POINTS } from "./renderer.ts";
 import type { Frame, Renderer } from "./renderer.ts";
 
 /** @hime5 seikin-techniques.stage.dance-src */
@@ -59,15 +49,6 @@ const FIRST_BAND = 1;
 
 /** @hime5 seikin-techniques.stage.no-beat */
 const NO_BEAT = 1000;
-
-/** @hime5 seikin-techniques.stage.offscreen-scale */
-const OFFSCREEN_SCALE = 2;
-
-/** @hime5 seikin-techniques.stage.offscreen */
-const OFFSCREEN: Size = [SCREEN.width / OFFSCREEN_SCALE, SCREEN.height / OFFSCREEN_SCALE];
-
-/** @hime5 seikin-techniques.stage.screen-size */
-const SCREEN_SIZE: Size = [SCREEN.width, SCREEN.height];
 
 type Point = DanceTrack["frames"][number][number];
 
@@ -151,14 +132,15 @@ const frameOf: Fn<Readonly<{ video: HTMLVideoElement; track: DanceTrack }>, Fram
   };
 };
 
-const createVideo = (): HTMLVideoElement => {
+/** @hime5 seikin-techniques.stage.create-video */
+const createVideo: Effect.Effect<HTMLVideoElement> = Effect.sync(() => {
   const video = document.createElement("video");
   video.src = DANCE_SRC;
   video.muted = true;
   video.loop = true;
   video.playsInline = true;
   return video;
-};
+});
 
 const taggedError = Schema.TaggedError;
 
@@ -178,76 +160,47 @@ const play: Fn<HTMLVideoElement, Effect.Effect<void>> = (video) =>
     }),
   );
 
-const loadHistory: Fn<Readonly<{ renderer: Renderer; effect: DanceEffect }>, void> = ({
-  renderer,
-  effect,
-}) => {
+/** @hime5 seikin-techniques.stage.loading */
+type Loading = Readonly<{ renderer: Renderer; effect: DanceEffect }>;
+
+const loadHistory = Effect.fn(function* loadHistory({ renderer, effect }: Loading) {
   if (effect.history) {
-    const image = new Image();
-    image.addEventListener("load", () => {
-      renderer.upload({ asset: "history", source: image });
+    yield* Effect.sync(() => {
+      const image = new Image();
+      image.addEventListener("load", () => {
+        renderer.upload({ asset: "history", source: image });
+      });
+      image.src = HISTORY_SRC;
     });
-    image.src = HISTORY_SRC;
   }
-};
+});
 
-const loadGlyphs: Fn<Readonly<{ renderer: Renderer; effect: DanceEffect }>, void> = ({
-  renderer,
-  effect,
-}) => {
+const loadGlyphs = Effect.fn(function* loadGlyphs({ renderer, effect }: Loading) {
   if (Arr.isReadonlyArrayNonEmpty(effect.texts)) {
-    const apply: Fn<Glyphs, void> = ({ canvas, widths }) => {
-      renderer.upload({ asset: "glyphs", source: canvas });
-      renderer.setTextWidths(widths);
-    };
-    const glyphs = Effect.promise(() => document.fonts.ready).pipe(
-      Effect.map(() => drawGlyphs(effect.texts)),
-    );
-    const applied = glyphs.pipe(Effect.map(Option.map(apply)));
-    Effect.runFork(applied);
+    yield* Effect.promise(() => document.fonts.ready);
+    const glyphs = yield* drawGlyphs(effect.texts);
+    if (Option.isSome(glyphs)) {
+      renderer.upload({ asset: "glyphs", source: glyphs.value.canvas });
+      renderer.setTextWidths(glyphs.value.widths);
+    }
   }
-};
+});
 
-const rendererFor: Fn<
-  Readonly<{ canvas: HTMLCanvasElement; slug: string; effect: DanceEffect }>,
-  Effect.Effect<Renderer>
-> = ({ canvas, slug, effect }) => {
-  const fallback = Effect.sync(() => createRenderer({ canvas, passes: effect.passes }));
-  if (!("gpu" in navigator)) {
-    return fallback;
-  }
-  return loadGpuEffect(slug).pipe(
-    Effect.flatMap(Effect.fromOption),
-    Effect.flatMap((gpu) =>
-      createGpuRenderer({
-        canvas,
-        passes: effect.passes,
-        gpu,
-        offscreen: OFFSCREEN,
-        screen: SCREEN_SIZE,
-      }),
-    ),
-    Effect.matchEffect({ onFailure: () => fallback, onSuccess: Effect.succeed }),
-  );
-};
+const loadAssets: Fn<Loading, Effect.Effect<void>> = (loading) =>
+  Effect.andThen(loadHistory(loading), loadGlyphs(loading));
 
-const run: Fn<
-  Readonly<{
-    renderer: Renderer;
-    effect: DanceEffect;
-    track: DanceTrack;
-    video: HTMLVideoElement;
-    stage: HTMLElement;
-  }>,
-  () => void
-> = ({ renderer, effect, track, video, stage }) => {
+/** @hime5 seikin-techniques.stage.playing */
+type Playing = Loading &
+  Readonly<{ track: DanceTrack; video: HTMLVideoElement; stage: HTMLElement }>;
+
+const run = Effect.fn(function* run({ renderer, effect, track, video, stage }: Playing) {
+  const fork = yield* pageFork;
   const loop = { request: FIRST_FRAME };
-  loadHistory({ renderer, effect });
-  loadGlyphs({ renderer, effect });
+  fork(loadAssets({ renderer, effect }));
   const render = (): void => {
     loop.request = requestAnimationFrame(render);
     if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-      renderer.draw({ video, frame: frameOf({ video, track }) });
+      fork(renderer.draw({ video, frame: frameOf({ video, track }) }));
     }
   };
   const pause = (): void => {
@@ -256,10 +209,10 @@ const run: Fn<
   };
   const resume = (): void => {
     pause();
-    Effect.runFork(play(video));
+    fork(play(video));
     loop.request = requestAnimationFrame(render);
   };
-  const follow: Fn<Event, void> = (event) => {
+  const follow = (event: Event): void => {
     if (event instanceof ContentVisibilityAutoStateChangeEvent && event.skipped) {
       pause();
       return;
@@ -268,37 +221,44 @@ const run: Fn<
   };
   stage.addEventListener("contentvisibilityautostatechange", follow);
   resume();
-  return () => {
+  return (): void => {
     stage.removeEventListener("contentvisibilityautostatechange", follow);
     cancelAnimationFrame(loop.request);
     renderer.dispose();
   };
-};
+});
 
-export const startStage: Fn<
-  Readonly<{
-    stage: HTMLElement;
-    canvas: HTMLCanvasElement;
-    slug: string;
-    effect: DanceEffect;
-    track: DanceTrack;
-  }>,
-  () => void
-> = ({ stage, canvas, slug, effect, track }) => {
-  const video = createVideo();
+/** @hime5 seikin-techniques.stage.staging */
+export type Staging = Readonly<{
+  stage: HTMLElement;
+  canvas: HTMLCanvasElement;
+  slug: string;
+  effect: DanceEffect;
+  track: DanceTrack;
+}>;
+
+export const startStage = Effect.fn(function* startStage({
+  stage,
+  canvas,
+  slug,
+  effect,
+  track,
+}: Staging) {
+  const fork = yield* pageFork;
+  const video = yield* createVideo;
   const state = { stop: constVoid, stopped: false };
-  const attach: Fn<Renderer, void> = (renderer) => {
+  const attach = Effect.fn(function* attach(renderer: Renderer) {
     if (state.stopped) {
       renderer.dispose();
-    } else {
-      state.stop = run({ renderer, effect, track, video, stage });
+      return;
     }
-  };
-  Effect.runFork(rendererFor({ canvas, slug, effect }).pipe(Effect.map(attach)));
-  return () => {
+    state.stop = yield* run({ renderer, effect, track, video, stage });
+  });
+  fork(rendererFor({ canvas, slug, effect }).pipe(Effect.flatMap(attach)));
+  return (): void => {
     state.stopped = true;
     state.stop();
     video.pause();
     video.removeAttribute("src");
   };
-};
+});

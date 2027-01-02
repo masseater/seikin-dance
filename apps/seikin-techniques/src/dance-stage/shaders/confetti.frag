@@ -1,4 +1,4 @@
-// note: 8 拍ごとに画面の上から色とりどりの紙吹雪を打ち出し、ひらひらと裏返りながら落とす。長いテープも何本か弧を描いて降らせる。紙吹雪は WebGL では 70 枚、WebGPU では compute shader で 1536 枚を降らせる。
+#pragma note 8 拍ごとに画面の上から色とりどりの紙吹雪を打ち出し、ひらひらと裏返りながら落とす。長いテープも何本か弧を描いて降らせる。紙吹雪は WebGL では 70 枚、WebGPU では compute shader で 1536 枚を降らせる。
 void main() {
   vec3 c = rgb(uv);
   float burst = floor(beatCount / 8.0);

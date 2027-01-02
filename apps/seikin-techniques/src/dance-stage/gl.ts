@@ -1,5 +1,6 @@
 import { Array as Arr, Option, pipe } from "effect";
 import { createProgram } from "twgl.js";
+import type { ErrorCallback } from "twgl.js";
 
 import type { Pass } from "#/dance-effect/index.ts";
 import HEADER from "#/dance-stage/shaders/prelude-webgl.glsl?raw";
@@ -32,16 +33,13 @@ const LEVELS = 1;
 /** @hime5 seikin-techniques.gl.transparent */
 const TRANSPARENT = 0;
 
-/** @hime5 seikin-techniques.dance-stage.gl.gl */
-export type Gl = WebGL2RenderingContext;
-
 /** @hime5 seikin-techniques.dance-stage.gl.size */
 export type Size = readonly [number, number];
 
 /** @hime5 seikin-techniques.dance-stage.gl.buffer */
 export type Buffer = Readonly<{ texture: WebGLTexture; framebuffer: WebGLFramebuffer }>;
 
-const fail = (message: string): never => {
+const fail: ErrorCallback = (message) => {
   throw new Error(message);
 };
 
@@ -52,13 +50,16 @@ const sourceOf = (pass: Pass): string => {
   return pipe([HEADER, PRELUDE, ...declarations, pass.frag], Arr.join("\n"));
 };
 
-export const link: Fn<Readonly<{ gl: Gl; pass: Pass }>, WebGLProgram> = ({ gl, pass }) =>
+export const link: Fn<Readonly<{ gl: WebGL2RenderingContext; pass: Pass }>, WebGLProgram> = ({
+  gl,
+  pass,
+}) =>
   createProgram(gl, [VERTEX, sourceOf(pass)], {
     attribLocations: { corner: CORNER },
     errorCallback: fail,
   });
 
-export const makeTexture: Fn<Gl, WebGLTexture> = (gl) => {
+export const makeTexture: Fn<WebGL2RenderingContext, WebGLTexture> = (gl) => {
   const texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
@@ -68,7 +69,7 @@ export const makeTexture: Fn<Gl, WebGLTexture> = (gl) => {
   return texture;
 };
 
-export const makeBuffer: Fn<Readonly<{ gl: Gl; size: Size }>, Buffer> = ({
+export const makeBuffer: Fn<Readonly<{ gl: WebGL2RenderingContext; size: Size }>, Buffer> = ({
   gl,
   size: [width, height],
 }) => {
@@ -82,13 +83,13 @@ export const makeBuffer: Fn<Readonly<{ gl: Gl; size: Size }>, Buffer> = ({
   return { texture, framebuffer };
 };
 
-export const contextOf: Fn<HTMLCanvasElement, Gl> = (canvas) =>
+export const contextOf: Fn<HTMLCanvasElement, WebGL2RenderingContext> = (canvas) =>
   Option.getOrThrowWith(
     Option.fromNullishOr(canvas.getContext("webgl2", { premultipliedAlpha: false })),
     () => new Error("WebGL2 が使えない"),
   );
 
-export const makeQuad: Fn<Gl, WebGLBuffer> = (gl) => {
+export const makeQuad: Fn<WebGL2RenderingContext, WebGLBuffer> = (gl) => {
   const quad = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, quad);
   gl.bufferData(gl.ARRAY_BUFFER, QUAD, gl.STATIC_DRAW);

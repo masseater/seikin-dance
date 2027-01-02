@@ -1,4 +1,4 @@
-// note: 画面のあちこちと手首の先で、小さな十字の光をまたたかせる。光は点の針穴から漏れたように細く、明るさがそれぞれの速さで揺れる。
+#pragma note 画面のあちこちと手首の先で、小さな十字の光をまたたかせる。光は点の針穴から漏れたように細く、明るさがそれぞれの速さで揺れる。
 float star(vec2 p, vec2 at, float size) {
   vec2 d = abs((p - at) * vec2(aspect(), 1.0));
   float cross_ = max(smoothstep(size, 0.0, d.x) * smoothstep(0.0025, 0.0, d.y), smoothstep(size, 0.0, d.y) * smoothstep(0.0025, 0.0, d.x));

@@ -1,6 +1,6 @@
-// note: タイプライターで記号を 1 字ずつ打って絵を作るように、濃さの違う記号のマスを左上から 1 行ずつ打っていき、6 秒で踊る人の 1 枚を打ち終える。
-// uses: history
-// glyphs: 　．：－＝＋＊＃％＠
+#pragma note タイプライターで記号を 1 字ずつ打って絵を作るように、濃さの違う記号のマスを左上から 1 行ずつ打っていき、6 秒で踊る人の 1 枚を打ち終える。
+#pragma uses history
+#pragma glyphs 　．：－＝＋＊＃％＠
 void main() {
   vec2 grid = vec2(56.0, 24.0);
   float cycle = floor(time / 6.0);

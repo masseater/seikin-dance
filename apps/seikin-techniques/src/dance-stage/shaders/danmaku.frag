@@ -1,12 +1,12 @@
-// note: 見ている人の書き込みが、画面の右から左へ流れていくように文字を重ねる。書き込みは 8 つで、高さと速さがそれぞれ違い、黒い縁取りで映像の上でも読める。
-// text: うおおおお
-// text: キレッキレ
-// text: 腕の角度すごい
-// text: www
-// text: ここ好き
-// text: 888888
-// text: 中毒性ある
-// text: もう一回
+#pragma note 見ている人の書き込みが、画面の右から左へ流れていくように文字を重ねる。書き込みは 8 つで、高さと速さがそれぞれ違い、黒い縁取りで映像の上でも読める。
+#pragma text うおおおお
+#pragma text キレッキレ
+#pragma text 腕の角度すごい
+#pragma text www
+#pragma text ここ好き
+#pragma text 888888
+#pragma text 中毒性ある
+#pragma text もう一回
 void main() {
   vec3 c = rgb(uv);
   for (int i = 0; i < 8; i++) {

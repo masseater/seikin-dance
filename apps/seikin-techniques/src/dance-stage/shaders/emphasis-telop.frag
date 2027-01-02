@@ -1,6 +1,6 @@
-// note: バラエティ番組の字幕のように、4 拍ごとに黄色の文字に赤と白の二重の縁を付けた大きな字幕を、弾むように画面に出す。
-// text: キレッキレ！
-// text: 腕、どこまで上がるの
+#pragma note バラエティ番組の字幕のように、4 拍ごとに黄色の文字に赤と白の二重の縁を付けた大きな字幕を、弾むように画面に出す。
+#pragma text キレッキレ！
+#pragma text 腕、どこまで上がるの
 void main() {
   vec3 c = rgb(uv);
   float since = mod(beatCount, 4.0) + beat;

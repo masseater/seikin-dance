@@ -17,27 +17,19 @@ type Resolve = (source: string) => Promise<Readonly<{ id: string }> | null>;
 /** @hime5 seikin-techniques.seikin.technique-catalog.read */
 type Read = (path: string) => Promise<Uint8Array>;
 
-const resolveCatalog = (resolve: Resolve, source: string): Promise<string | undefined> =>
-  Effect.runPromise(
-    Effect.promise(() => resolve(Str.replace(QUERY, "")(source))).pipe(
-      Effect.map((resolved) =>
-        pipe(
-          Option.fromNullishOr(resolved),
-          Option.map(({ id }) => `${PREFIX}${id}`),
-          Option.getOrUndefined,
-        ),
-      ),
-    ),
+const resolveCatalog = Effect.fn(function* resolveCatalog(resolve: Resolve, source: string) {
+  const resolved = yield* Effect.promise(() => resolve(Str.replace(QUERY, "")(source)));
+  return pipe(
+    Option.fromNullishOr(resolved),
+    Option.map(({ id }) => `${PREFIX}${id}`),
   );
+});
 
-const loadCatalog = (read: Read, path: string): Promise<string> =>
-  Effect.runPromise(
-    Effect.promise(() => read(path)).pipe(
-      Effect.map((bytes) => catalogOf(new TextDecoder().decode(bytes))),
-      Effect.flatMap(encodeJson),
-      Effect.map((json) => `export default ${json};`),
-    ),
-  );
+const loadCatalog = Effect.fn(function* loadCatalog(read: Read, path: string) {
+  const bytes = yield* Effect.promise(() => read(path));
+  const json = yield* encodeJson(catalogOf(new TextDecoder().decode(bytes)));
+  return `export default ${json};`;
+});
 
 export const techniqueCatalog = (): Plugin => ({
   name: "technique-catalog",
@@ -46,7 +38,11 @@ export const techniqueCatalog = (): Plugin => ({
     return pipe(
       Option.liftPredicate(source, Str.endsWith(QUERY)),
       Option.map((found) =>
-        resolveCatalog((file) => this.resolve(file, importer, { skipSelf: true }), found),
+        Effect.runPromise(
+          resolveCatalog((file) => this.resolve(file, importer, { skipSelf: true }), found).pipe(
+            Effect.map(Option.getOrUndefined),
+          ),
+        ),
       ),
       Option.getOrUndefined,
     );
@@ -58,7 +54,7 @@ export const techniqueCatalog = (): Plugin => ({
       Option.map((resolved) => Str.replace(PREFIX, "")(resolved)),
       Option.map((path) => {
         this.addWatchFile(path);
-        return loadCatalog((file) => fs.readFile(file), path);
+        return Effect.runPromise(loadCatalog((file) => fs.readFile(file), path));
       }),
       Option.getOrUndefined,
     );

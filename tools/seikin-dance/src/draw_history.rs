@@ -22,7 +22,7 @@ fn average(source: &[u8], channels: usize, x: usize, y: usize, channel: usize) -
             usize::from(source[pixel * channels + channel])
         })
         .sum();
-    ((sum + SCALE * SCALE / 2) / (SCALE * SCALE)) as u8
+    u8::try_from((sum + SCALE * SCALE / 2) / (SCALE * SCALE)).expect("画素の平均は 255 以下")
 }
 
 struct Sheet {
@@ -66,8 +66,8 @@ pub fn history(clip: &Clip, masks: &[u8]) -> Result<Vec<u8>> {
     Encoder::new(&mut jpeg, QUALITY)
         .encode(
             &sheet.rgb,
-            sheet.width as u16,
-            height as u16,
+            u16::try_from(sheet.width)?,
+            u16::try_from(height)?,
             ColorType::Rgb,
         )
         .map_err(|error| anyhow!("history.jpg を書けない: {error}"))?;
@@ -80,14 +80,18 @@ mod tests {
 
     #[test]
     fn tiles_put_every_second_frame_beside_its_mask() {
-        let count = 27;
+        let count = 27_u8;
         let rgb = (0..count)
-            .flat_map(|index| vec![index as u8 * 4; PIXELS * CHANNELS])
+            .flat_map(|index| vec![index * 4; PIXELS * CHANNELS])
             .collect();
         let masks = (0..count)
-            .flat_map(|index| vec![255 - index as u8; PIXELS])
+            .flat_map(|index| vec![255 - index; PIXELS])
             .collect::<Vec<_>>();
-        let (sheet, height) = tiles(&Clip { rgb, count }, &masks);
+        let clip = Clip {
+            rgb,
+            count: usize::from(count),
+        };
+        let (sheet, height) = tiles(&clip, &masks);
         assert_eq!((sheet.width, height), (3840, 180));
         let thirteenth = (TILE_HEIGHT * sheet.width + CELL) * CHANNELS;
         assert_eq!(sheet.rgb[thirteenth], 26 * 4);

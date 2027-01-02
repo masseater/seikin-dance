@@ -1,5 +1,5 @@
-// note: 部屋の映像を窓の一つとして小さく置き、まわりに夕暮れのビルの影を描いて、どこで起きているかを先に見せる。最後に部屋の中へ寄っていく。
-// text: 東京・とある部屋　午後 3 時
+#pragma note 部屋の映像を窓の一つとして小さく置き、まわりに夕暮れのビルの影を描いて、どこで起きているかを先に見せる。最後に部屋の中へ寄っていく。
+#pragma text 東京・とある部屋　午後 3 時
 float building(vec2 q, float column, out float top) {
   top = 0.25 + 0.4 * hash(vec2(column, 1.0));
   return step(top, q.y);

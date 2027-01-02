@@ -1,5 +1,5 @@
-// note: 紙の束の 1 枚ごとに、鉛筆でなぞった踊りを描き、1 秒 12 枚の速さでめくる。右下では次の紙がめくれ上がって見える。
-// uses: history
+#pragma note 紙の束の 1 枚ごとに、鉛筆でなぞった踊りを描き、1 秒 12 枚の速さでめくる。右下では次の紙がめくれ上がって見える。
+#pragma uses history
 void main() {
   float page = floor(time * 12.0);
   float t = page / 12.0;

@@ -1,4 +1,4 @@
-// note: 拍のたびに、床に近い方の足首から小さな砂煙を左右に広げ、0.6 秒で薄れて消えさせる。
+#pragma note 拍のたびに、床に近い方の足首から小さな砂煙を左右に広げ、0.6 秒で薄れて消えさせる。
 void main() {
   vec3 c = rgb(uv);
   vec2 foot = joint(27).y > joint(28).y ? joint(27) : joint(28);

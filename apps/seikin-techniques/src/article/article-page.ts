@@ -23,9 +23,10 @@ const articleView = <Msg>(
         onSome: (body) => articleBody({ html, body }),
       }),
     );
+  const toc = Option.getOrNull(articleToc(html, article));
   return Reading(html.article).children(
     Stack(html.div, { gap: "xl" }).children(articleHeader(html, article), prose),
-    ReadingAside(html.aside, { side: "end" }).children(articleToc(html, article)),
+    ReadingAside(html.aside, { side: "end" }).children(toc),
   );
 };
 

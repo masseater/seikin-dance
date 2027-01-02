@@ -9,17 +9,13 @@ import { remarkArticlePlugins, seikinTechniques } from "./src/vite/index.ts";
 export default mergeConfig(
   pathSiteConfig({
     basePath: BASE_PATH,
-    card: { name: site.name, description: messages.text("seikinIntro"), face: "sans" },
+    name: site.name,
+    indexed: true,
+    routes: ["/", "/articles/:article", "/:slug"],
+    card: { description: messages.text("seikinIntro"), face: "sans" },
     plugins: [...seikinTechniques(), effectUiMarkdownPlugin(remarkArticlePlugins)],
   }),
   defineConfig({
-    msch: {
-      devDependencies: {
-        "The optional peers of @r_masseater/plover are installed here so that the Vite build and the tests resolve the same plover instance":
-          { use: ["instrumentation"] },
-        "plover tests run each built Worker in Miniflare": { dependencies: ["miniflare"] },
-      },
-    },
     run: {
       tasks: {
         "technique-examples": { command: "node bin/technique-examples.ts", cache: false },

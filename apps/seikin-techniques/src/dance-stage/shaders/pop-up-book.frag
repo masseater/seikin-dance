@@ -1,4 +1,4 @@
-// note: 机の上の絵本を 6 秒ごとに開いて閉じる。開くと見開きの折り目から踊る人の切り抜きが起き上がり、閉じると平らに倒れて収まる。
+#pragma note 机の上の絵本を 6 秒ごとに開いて閉じる。開くと見開きの折り目から踊る人の切り抜きが起き上がり、閉じると平らに倒れて収まる。
 void main() {
   float phase = fract(time / 6.0);
   float open = smoothstep(0.05, 0.35, phase) * (1.0 - smoothstep(0.75, 0.95, phase));

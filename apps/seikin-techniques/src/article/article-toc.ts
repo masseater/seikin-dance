@@ -52,9 +52,8 @@ export const ArticleToc = <Msg>({
 export const articleToc = <Msg>(
   html: Html.H<Msg>,
   article: Article,
-): ReturnType<Html.H<Msg>["nav"]["attr"]> | null =>
+): Option.Option<ReturnType<Html.H<Msg>["nav"]["attr"]>> =>
   pipe(
     findLoadedBody(article),
     Option.flatMap((body) => ArticleToc({ html, headings: headingsOf(body.tableOfContents) })),
-    Option.getOrNull,
   );

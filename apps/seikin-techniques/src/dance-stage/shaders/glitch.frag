@@ -1,4 +1,4 @@
-// note: 時間で切り替わる乱数で横の帯をずらし、帯ごとに色の版を分けて壊れた画を作る。
+#pragma note 時間で切り替わる乱数で横の帯をずらし、帯ごとに色の版を分けて壊れた画を作る。
 void main() {
   float t = floor(time * 8.0);
   float band = floor(uv.y * 24.0);

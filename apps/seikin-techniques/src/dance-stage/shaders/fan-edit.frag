@@ -1,6 +1,6 @@
-// note: 映画のような横長の黒帯、拍に合わせたゆっくりと速いの切り替え、橙と青の色味、光のにじみをまとめてかけ、ファンが作る編集動画の質感にする。
-// uses: history
-// text: SEIKIN
+#pragma note 映画のような横長の黒帯、拍に合わせたゆっくりと速いの切り替え、橙と青の色味、光のにじみをまとめてかけ、ファンが作る編集動画の質感にする。
+#pragma uses history
+#pragma text SEIKIN
 void main() {
   float slow = mod(floor(beatCount / 4.0), 2.0);
   float t = slow > 0.5 ? floor(time / 1.6) * 1.6 + mod(time, 1.6) * 0.4 : time;

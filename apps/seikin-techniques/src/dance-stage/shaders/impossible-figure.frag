@@ -1,4 +1,4 @@
-// note: ペンローズの三角形を描き、3 本の棒の面に踊りの映像を貼る。どの角でも手前の棒が次の棒の上を通るので、角ごとには正しくつながって見えるのに、全体ではありえない立体になる。全体がゆっくり回る。
+#pragma note ペンローズの三角形を描き、3 本の棒の面に踊りの映像を貼る。どの角でも手前の棒が次の棒の上を通るので、角ごとには正しくつながって見えるのに、全体ではありえない立体になる。全体がゆっくり回る。
 float along(vec2 p, vec2 a, vec2 b) { return dot(p - a, normalize(b - a)) / length(b - a); }
 float across(vec2 p, vec2 a, vec2 b) { vec2 d = normalize(b - a); return dot(p - a, vec2(d.y, -d.x)); }
 void main() {

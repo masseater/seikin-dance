@@ -1,8 +1,8 @@
-// note: 踊りを暗くした上にゲームのメニューを出し、拍ごとに選んでいる項目を下へ移して、選んだ項目だけを大きくして弾ませ、矢印の印を付ける。
-// text: はじめる
-// text: つづきから
-// text: せってい
-// text: おわる
+#pragma note 踊りを暗くした上にゲームのメニューを出し、拍ごとに選んでいる項目を下へ移して、選んだ項目だけを大きくして弾ませ、矢印の印を付ける。
+#pragma text はじめる
+#pragma text つづきから
+#pragma text せってい
+#pragma text おわる
 void main() {
   vec3 c = rgb(uv) * 0.45;
   c = mix(c, rgb(uv) * 0.8, matte(uv) * 0.5);

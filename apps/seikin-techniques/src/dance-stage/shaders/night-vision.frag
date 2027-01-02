@@ -1,4 +1,4 @@
-// note: 明るさを持ち上げて緑の単色にし、粒子のノイズ、走査線、丸い視野を重ねる。
+#pragma note 明るさを持ち上げて緑の単色にし、粒子のノイズ、走査線、丸い視野を重ねる。
 void main() {
   float l = luma(rgb(uv));
   l = pow(l, 0.6) * 1.2 + (hash(uv * resolution + time) - 0.5) * 0.25;

@@ -1,7 +1,6 @@
 import { Heading, Link, Page, Text } from "@r_masseater/plover/ui";
 import type { Html } from "effect/ui/html";
 
-import { BASE_PATH } from "#/config/index.ts";
 import { messages } from "#/messages.ts";
 
 /** @stability experimental */
@@ -9,5 +8,5 @@ export const NotFoundPage = <Msg>(html: Html.H<Msg>): ReturnType<Html.H<Msg>["di
   Page(html.div, { width: "lg", gap: "lg" }).children(
     Heading(html, { level: 1, size: "lg" }).children(messages.text("notFound")),
     Text(html.p).children(messages.text("notFoundMessage")),
-    Link(html, { href: `${BASE_PATH}/` }).children(messages.text("backIndex")),
+    Link(html, { href: "/" }).children(messages.text("backIndex")),
   );

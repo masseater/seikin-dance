@@ -1,7 +1,7 @@
-// note: 前半 4 秒は 2 つの映像を混ぜずに 2 拍ごとに硬く切り替え、後半 4 秒は拍ごとに交互に出すタイムスイッチにする。片方はそのままの踊り、もう片方は 1 秒前の踊りを左右反転して青く染めたもの。
-// uses: history
-// text: カット
-// text: タイムスイッチ
+#pragma note 前半 4 秒は 2 つの映像を混ぜずに 2 拍ごとに硬く切り替え、後半 4 秒は拍ごとに交互に出すタイムスイッチにする。片方はそのままの踊り、もう片方は 1 秒前の踊りを左右反転して青く染めたもの。
+#pragma uses history
+#pragma text カット
+#pragma text タイムスイッチ
 void main() {
   float second = step(4.0, mod(time, 8.0));
   float pick = mix(mod(floor(beatCount / 2.0), 2.0), mod(beatCount, 2.0), second);

@@ -1,6 +1,7 @@
+import { hrefOf } from "@r_masseater/plover";
 import { Array as Arr, Equal, Option, Record as Rec, String as Str, pipe } from "effect";
 
-import { BASE_PATH } from "#/config/index.ts";
+import { AppRoute } from "#/config/index.ts";
 
 import { articles } from "./articles.ts";
 import type { Article } from "./articles.ts";
@@ -123,4 +124,5 @@ export const techniqueList: readonly Technique[] = pipe(
   Arr.flatMap((slug) => Option.toArray(techniqueOf(slug))),
 );
 
-export const techniquePath = (slug: string): string => `${BASE_PATH}/${slug}`;
+export const techniquePath = (slug: string): `/${string}` =>
+  hrefOf(AppRoute, AppRoute.Technique({ params: { slug } }));

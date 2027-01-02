@@ -1,4 +1,4 @@
-import { Array as Arr, Option, pipe } from "effect";
+import { Array as Arr, Option, pipe, Effect } from "effect";
 
 import type { TextRow } from "#/dance-effect/index.ts";
 
@@ -14,8 +14,8 @@ const ROW_HEIGHT = 128;
 /** @hime5 seikin-techniques.glyphs.font */
 const FONT = '700 96px "Noto Sans JP", "Hiragino Sans", sans-serif';
 
-/** @hime5 seikin-techniques.glyphs.half */
-const HALF = 0.5;
+/** @hime5 seikin-techniques.glyphs.center */
+const CENTER = 0.5;
 
 /** @hime5 seikin-techniques.glyphs.left */
 const LEFT = 0;
@@ -38,26 +38,28 @@ const drawRow: Fn<RowInput, number> = ({ context, row, middle }) => {
   const characters = Arr.fromIterable(row.text);
   context.textAlign = "center";
   for (const [index, character] of characters.entries()) {
-    context.fillText(character, (index + HALF) * CELL, middle, CELL);
+    context.fillText(character, (index + CENTER) * CELL, middle, CELL);
   }
   return Math.min(characters.length * CELL, WIDTH) / WIDTH;
 };
 
-export const drawGlyphs: Fn<readonly TextRow[], Option.Option<Glyphs>> = (texts) => {
-  const canvas = document.createElement("canvas");
-  canvas.width = WIDTH;
-  canvas.height = ROW_HEIGHT * TEXT_ROWS;
-  return pipe(
-    Option.fromNullishOr(canvas.getContext("2d")),
-    Option.map((context) => {
-      context.font = FONT;
-      context.fillStyle = "white";
-      context.textBaseline = "middle";
-      const widths = pipe(
-        Arr.take(texts, TEXT_ROWS),
-        Arr.map((row, index) => drawRow({ context, row, middle: (index + HALF) * ROW_HEIGHT })),
-      );
-      return { canvas, widths };
-    }),
-  );
-};
+export const drawGlyphs = Effect.fn(function* drawGlyphs(texts: readonly TextRow[]) {
+  return yield* Effect.sync((): Option.Option<Glyphs> => {
+    const canvas = document.createElement("canvas");
+    canvas.width = WIDTH;
+    canvas.height = ROW_HEIGHT * TEXT_ROWS;
+    return pipe(
+      Option.fromNullishOr(canvas.getContext("2d")),
+      Option.map((context) => {
+        context.font = FONT;
+        context.fillStyle = "white";
+        context.textBaseline = "middle";
+        const widths = pipe(
+          Arr.take(texts, TEXT_ROWS),
+          Arr.map((row, index) => drawRow({ context, row, middle: (index + CENTER) * ROW_HEIGHT })),
+        );
+        return { canvas, widths };
+      }),
+    );
+  });
+});

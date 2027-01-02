@@ -1,5 +1,5 @@
-// note: 走査線ごとに横へずらす量を波打たせて、踊る人の形を引き伸ばしたりねじったりする。色は明るさから青と紫と橙の光に置き換え、前のコマの光を少し残す。
-// pass: trail persistent
+#pragma note 走査線ごとに横へずらす量を波打たせて、踊る人の形を引き伸ばしたりねじったりする。色は明るさから青と紫と橙の光に置き換え、前のコマの光を少し残す。
+#pragma pass trail persistent
 void main() {
   float line = floor(uv.y * 270.0);
   float shift = sin(line * 0.05 + time * 2.0) * 0.06 * (0.5 + 0.5 * sin(time * 0.7));
@@ -9,7 +9,7 @@ void main() {
   vec3 last = read(trail, uv + vec2(0.003, 0.0)).rgb * 0.85;
   outColor = vec4(max(neon * step(0.5, fract(uv.y * 270.0)), last), 1.0);
 }
-// pass:
+#pragma pass
 void main() {
   outColor = vec4(read(trail, uv).rgb, 1.0);
 }

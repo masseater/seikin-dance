@@ -1,5 +1,5 @@
-// note: 煙の濃さを毎コマ、渦を巻く流れに沿って運び直し、両手首から色の付いた煙を足し続ける。煙はゆっくり薄れ、手の動きに引かれて流れる。
-// pass: dye persistent
+#pragma note 煙の濃さを毎コマ、渦を巻く流れに沿って運び直し、両手首から色の付いた煙を足し続ける。煙はゆっくり薄れ、手の動きに引かれて流れる。
+#pragma pass dye persistent
 vec2 flowAt(vec2 p) {
   float e = 0.01;
   float n = fbm(p * 3.0 + time * 0.1);
@@ -17,7 +17,7 @@ void main() {
   }
   outColor = vec4(last, 1.0);
 }
-// pass:
+#pragma pass
 void main() {
   vec3 c = rgb(uv) * 0.3 + read(dye, uv).rgb;
   outColor = vec4(c, 1.0);

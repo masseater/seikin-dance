@@ -8,8 +8,8 @@ import { BANDS, POSE_FIELDS, POSE_POINTS, TEXT_ROWS } from "./renderer.ts";
 /** @hime5 seikin-techniques.gpu-block.scalar */
 const SCALAR = 1;
 
-/** @hime5 seikin-techniques.gpu-block.pair */
-const PAIR = 2;
+/** @hime5 seikin-techniques.gpu-block.plane */
+const PLANE = 2;
 
 /** @hime5 seikin-techniques.gpu-block.vector */
 const VECTOR = 4;
@@ -23,7 +23,7 @@ const LAYOUT = {
   lastPose: POSE_SIZE,
   bands: BANDS,
   textWidth: TEXT_ROWS,
-  resolution: PAIR,
+  resolution: PLANE,
   time: SCALAR,
   frame: SCALAR,
   level: SCALAR,
@@ -72,7 +72,8 @@ export const fillBlock: Fn<
 
 export const fillTextWidths: Fn<
   Readonly<{ data: Float32Array; widths: readonly number[] }>,
-  void
+  Float32Array
 > = ({ data, widths }) => {
   data.set(pipe(widths, Arr.take(TEXT_ROWS)), OFFSETS.textWidth);
+  return data;
 };

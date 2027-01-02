@@ -1,5 +1,5 @@
-// note: 3 秒ごとに最後の 1 秒だけ画を止め、止まった瞬間に白く光らせて色を抜く。止めた画は同じパスに保存しておき、動き出すまで出し続ける。
-// pass: held persistent
+#pragma note 3 秒ごとに最後の 1 秒だけ画を止め、止まった瞬間に白く光らせて色を抜く。止めた画は同じパスに保存しておき、動き出すまで出し続ける。
+#pragma pass held persistent
 void main() {
   float phase = fract(time / 3.0);
   vec4 last = read(held, uv);
@@ -7,7 +7,7 @@ void main() {
   bool fresh = phase < 0.66 || floor(last.a * 255.0 + 0.5) != want;
   outColor = fresh ? vec4(rgb(uv), phase < 0.66 ? 0.0 : want / 255.0) : last;
 }
-// pass:
+#pragma pass
 void main() {
   float phase = fract(time / 3.0);
   vec3 c = read(held, uv).rgb;

@@ -1,5 +1,5 @@
-// note: 8 秒の最後の 2.5 秒で白い画面に切り替え、題字を中央に弾むように出して、音が鳴るのに合わせて輪を 3 つ広げる。それまでは普通に踊りを流す。
-// text: SEIKIN DANCE
+#pragma note 8 秒の最後の 2.5 秒で白い画面に切り替え、題字を中央に弾むように出して、音が鳴るのに合わせて輪を 3 つ広げる。それまでは普通に踊りを流す。
+#pragma text SEIKIN DANCE
 void main() {
   float t = mod(time, 8.0);
   vec3 c = rgb(uv);

@@ -11,12 +11,6 @@ const cache = {
 };
 
 export default defineConfig({
-  msch: {
-    fallow: {
-      ignoreDependencies: ["@mediapipe/tasks-vision"],
-      ignorePatterns: ["src/track_poses/landmark.html"],
-    },
-  },
   run: {
     tasks: {
       "cargo-test": {

@@ -1,6 +1,6 @@
-// note: 3 秒ごとに、首を大きくかしげたように画面ごと斜めに傾けたカットと、黒地に文字だけのカットを交互に挟む。
-// text: 踊るって
-// text: なんだろう
+#pragma note 3 秒ごとに、首を大きくかしげたように画面ごと斜めに傾けたカットと、黒地に文字だけのカットを交互に挟む。
+#pragma text 踊るって
+#pragma text なんだろう
 void main() {
   float slot = mod(floor(time / 1.5), 4.0);
   vec3 c;

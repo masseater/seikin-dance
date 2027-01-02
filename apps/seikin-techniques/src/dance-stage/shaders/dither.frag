@@ -1,4 +1,4 @@
-// note: 4×4 のベイヤー行列で閾値をずらし、白と黒の 2 色だけで濃淡を表す。
+#pragma note 4×4 のベイヤー行列で閾値をずらし、白と黒の 2 色だけで濃淡を表す。
 float bayer(vec2 p) {
   int x = int(mod(p.x, 4.0));
   int y = int(mod(p.y, 4.0));

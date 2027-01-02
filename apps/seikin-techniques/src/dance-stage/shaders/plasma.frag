@@ -1,4 +1,4 @@
-// note: いくつもの波を足し合わせた値で色相を回す虹色のゆらめきを作り、踊る人の形の中にだけ流し込む。外側は暗く沈める。
+#pragma note いくつもの波を足し合わせた値で色相を回す虹色のゆらめきを作り、踊る人の形の中にだけ流し込む。外側は暗く沈める。
 void main() {
   vec2 p = uv * vec2(aspect(), 1.0) * 6.0;
   float v = sin(p.x + time) + sin(p.y * 1.3 + time * 1.2) + sin((p.x + p.y) * 0.8 + time * 0.7) + sin(length(p - 3.0) * 1.5 - time);

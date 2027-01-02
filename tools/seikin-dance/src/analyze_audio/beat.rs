@@ -1,3 +1,4 @@
+use super::number::{real, whole};
 use super::spectrum::{HOP, SAMPLE_RATE, decibels, mel, power_spectrogram};
 
 const ONSET_BANDS: usize = 128;
@@ -13,7 +14,7 @@ const FIRST_BEAT: f64 = 0.01;
 const TRIM: f64 = 0.5;
 
 fn frame_rate() -> f64 {
-    SAMPLE_RATE as f64 / HOP as f64
+    real(SAMPLE_RATE) / real(HOP)
 }
 
 pub fn onset_strength(signal: &[f64]) -> Vec<f64> {
@@ -33,7 +34,7 @@ pub fn onset_strength(signal: &[f64]) -> Vec<f64> {
             .zip(&pair[0])
             .map(|(now, before)| (now - before).max(0.0))
             .sum();
-        sum / ONSET_BANDS as f64
+        sum / real(ONSET_BANDS)
     });
     std::iter::repeat_n(0.0, ONSET_PAD)
         .chain(rises)
@@ -49,7 +50,7 @@ fn autocorrelate(frame: &[f64]) -> Vec<f64> {
 
 fn ramped(onsets: &[f64]) -> Vec<f64> {
     let pad = TEMPO_WINDOW / 2;
-    let ramp = |edge: f64| (0..pad).map(move |step| edge * step as f64 / pad as f64);
+    let ramp = |edge: f64| (0..pad).map(move |step| edge * real(step) / real(pad));
     let first = onsets.first().copied().unwrap_or(0.0);
     let last = onsets.last().copied().unwrap_or(0.0);
     let mut right: Vec<f64> = ramp(last).collect();
@@ -63,7 +64,7 @@ fn ramped(onsets: &[f64]) -> Vec<f64> {
 pub fn tempo(onsets: &[f64]) -> f64 {
     let padded = ramped(onsets);
     let window: Vec<f64> = (0..TEMPO_WINDOW)
-        .map(|index| 0.5 - 0.5 * (std::f64::consts::TAU * index as f64 / TEMPO_WINDOW as f64).cos())
+        .map(|index| 0.5 - 0.5 * (std::f64::consts::TAU * real(index) / real(TEMPO_WINDOW)).cos())
         .collect();
     let mut mean = vec![0.0; TEMPO_WINDOW];
     for start in 0..onsets.len() {
@@ -80,10 +81,10 @@ pub fn tempo(onsets: &[f64]) -> f64 {
             .fold(0.0, f64::max);
         let scale = if peak > f64::MIN_POSITIVE { peak } else { 1.0 };
         for (sum, value) in mean.iter_mut().zip(correlation) {
-            *sum += value / scale / onsets.len() as f64;
+            *sum += value / scale / real(onsets.len());
         }
     }
-    let bpm = |lag: usize| 60.0 * frame_rate() / lag as f64;
+    let bpm = |lag: usize| 60.0 * frame_rate() / real(lag);
     let score = |lag: usize| {
         let prior = -0.5 * (bpm(lag).log2() - START_BPM.log2()).powi(2);
         (TEMPO_BOOST * mean[lag]).ln_1p() + prior
@@ -96,23 +97,23 @@ pub fn tempo(onsets: &[f64]) -> f64 {
 }
 
 fn deviation(values: &[f64]) -> f64 {
-    let mean = values.iter().sum::<f64>() / values.len() as f64;
+    let mean = values.iter().sum::<f64>() / real(values.len());
     let squares: f64 = values.iter().map(|value| (value - mean).powi(2)).sum();
-    (squares / (values.len() as f64 - 1.0)).sqrt()
+    (squares / (real(values.len()) - 1.0)).sqrt()
 }
 
 fn local_score(onsets: &[f64], period: f64) -> Vec<f64> {
-    let reach = period as isize;
-    let weights: Vec<f64> = (-reach..=reach)
-        .map(|offset| (-0.5 * (offset as f64 * SHARPNESS / period).powi(2)).exp())
+    let reach = whole(period);
+    let weights: Vec<f64> = (0..=2 * reach)
+        .map(|step| (-0.5 * ((real(step) - real(reach)) * SHARPNESS / period).powi(2)).exp())
         .collect();
     let norm = deviation(onsets) + f64::MIN_POSITIVE;
-    (0..onsets.len() as isize)
+    (0..onsets.len())
         .map(|index| {
-            (-reach..=reach)
+            (0..=2 * reach)
                 .zip(&weights)
-                .filter_map(|(offset, weight)| {
-                    let at = usize::try_from(index + offset).ok()?;
+                .filter_map(|(step, weight)| {
+                    let at = (index + step).checked_sub(reach)?;
                     onsets.get(at).map(|value| value / norm * weight)
                 })
                 .sum()
@@ -125,16 +126,14 @@ fn track(score: &[f64], period: f64) -> (Vec<f64>, Vec<Option<usize>>) {
     let mut total = vec![0.0; score.len()];
     let mut links = vec![None; score.len()];
     let mut first = true;
-    let near = (period / 2.0).round_ties_even() as isize;
-    let far = (2.0 * period) as isize;
+    let near = whole((period / 2.0).round_ties_even());
+    let far = whole(2.0 * period);
     for (index, &here) in score.iter().enumerate() {
-        let i = index as isize;
-        let best = (i - far..=i - near)
-            .rev()
-            .take_while(|&at| at >= 0)
-            .map(|at| {
-                let gap = ((i - at) as f64).ln() - period.ln();
-                (total[at as usize] - TIGHTNESS * gap * gap, at as usize)
+        let best = (near..=far)
+            .map_while(|back| Some((back, index.checked_sub(back)?)))
+            .map(|(back, at)| {
+                let gap = real(back).ln() - period.ln();
+                (total[at] - TIGHTNESS * gap * gap, at)
             })
             .fold(None, |best: Option<(f64, usize)>, next| match best {
                 Some(kept) if kept.0 >= next.0 => Some(kept),
@@ -186,7 +185,7 @@ fn trim(score: &[f64], beats: &[usize]) -> Vec<usize> {
                 .sum()
         })
         .collect();
-    let power = smooth.iter().map(|value| value * value).sum::<f64>() / smooth.len() as f64;
+    let power = smooth.iter().map(|value| value * value).sum::<f64>() / real(smooth.len());
     let threshold = TRIM * power.sqrt();
     let strong = |beat: &&usize| score[**beat] > threshold;
     let from = beats
@@ -221,13 +220,13 @@ mod tests {
     use super::*;
 
     fn clicks(bpm: f64, seconds: f64) -> Vec<f64> {
-        let length = (seconds * SAMPLE_RATE as f64) as usize;
-        let spacing = (60.0 / bpm * SAMPLE_RATE as f64) as usize;
+        let length = whole(seconds * real(SAMPLE_RATE));
+        let spacing = whole(60.0 / bpm * real(SAMPLE_RATE));
         (0..length)
             .map(|index| {
                 let phase = index % spacing;
                 if phase < 200 {
-                    (index as f64 * 0.7).sin() * (1.0 - phase as f64 / 200.0)
+                    (real(index) * 0.7).sin() * (1.0 - real(phase) / 200.0)
                 } else {
                     0.0
                 }
@@ -246,11 +245,11 @@ mod tests {
         let found = beats(&clicks(120.0, 12.0));
         assert!(found.len() >= 20, "{found:?}");
         for pair in found.windows(2) {
-            let gap = (pair[1] - pair[0]) as f64 / frame_rate();
+            let gap = real(pair[1] - pair[0]) / frame_rate();
             assert!((gap - 0.5).abs() < 0.04, "{found:?}");
         }
         for beat in found {
-            let seconds = (beat * HOP) as f64 / SAMPLE_RATE as f64;
+            let seconds = real(beat * HOP) / real(SAMPLE_RATE);
             let off = (seconds / 0.5 - (seconds / 0.5).round()).abs() * 0.5;
             assert!(off < 0.05, "{seconds}");
         }

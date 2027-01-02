@@ -1,4 +1,4 @@
-// note: 白黒の漫画のように、明るい所は白、中くらいの影は斜めの線、深い影は真っ黒に塗り分け、輪郭を黒い線で縁取る。
+#pragma note 白黒の漫画のように、明るい所は白、中くらいの影は斜めの線、深い影は真っ黒に塗り分け、輪郭を黒い線で縁取る。
 void main() {
   float l = luma(blurRgb(uv, 0.003));
   float lines = step(0.5, fract((uv.x * aspect() + uv.y) * 90.0));

@@ -1,3 +1,4 @@
+import { MARKDOWN_EXTENSION } from "@r_masseater/glossary";
 import {
   Array as Arr,
   Effect,
@@ -28,7 +29,6 @@ const CONTENT = "content";
 /** @hime5 seikin-techniques.image-sizes-command.wikimedia-origin */
 const WIKIMEDIA_ORIGIN = "https://upload.wikimedia.org";
 
-/** @hime5 seikin-techniques.image-sizes-command.markdown-parser */
 const markdownParser = unified().use(remarkParse).use(remarkFrontmatter, ["yaml"]).use(remarkGfm);
 
 /** @hime5 seikin-techniques.image-sizes-command.thumb-tail-length */
@@ -138,7 +138,7 @@ const markdownUrls = Effect.gen(function* markdownUrls() {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const names = yield* fileSystem.readDirectory(CONTENT, { recursive: true });
-  const markdown = pipe(names, Arr.filter(Str.endsWith(".md")));
+  const markdown = pipe(names, Arr.filter(Str.endsWith(MARKDOWN_EXTENSION)));
   const texts = yield* Effect.forEach(
     markdown,
     (name) => fileSystem.readFileString(path.join(CONTENT, name)),

@@ -1,7 +1,7 @@
-// note: 頭の中の言葉を、画面の中の空間に置くように、右手首の近くに傾いた文字で浮かべて手の動きに少し遅れて付いていかせる。
-// text: 次は右
-// text: ここで回る
-// text: 腕、もっと上
+#pragma note 頭の中の言葉を、画面の中の空間に置くように、右手首の近くに傾いた文字で浮かべて手の動きに少し遅れて付いていかせる。
+#pragma text 次は右
+#pragma text ここで回る
+#pragma text 腕、もっと上
 void main() {
   vec3 c = rgb(uv);
   int row = int(mod(floor(beatCount / 4.0), 3.0));

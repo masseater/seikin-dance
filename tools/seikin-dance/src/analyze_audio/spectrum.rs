@@ -3,6 +3,7 @@ use std::sync::Arc;
 use realfft::RealFftPlanner;
 use realfft::num_complex::Complex;
 
+use super::number::real;
 use crate::config::FPS;
 
 pub const SAMPLE_RATE: usize = 22050;
@@ -32,11 +33,11 @@ fn mel_to_hz(mel: f64) -> f64 {
 
 pub fn mel_filters(bands: usize) -> Vec<Vec<f64>> {
     let bins = N_FFT / 2 + 1;
-    let top = hz_to_mel(SAMPLE_RATE as f64 / 2.0);
+    let top = hz_to_mel(real(SAMPLE_RATE) / 2.0);
     let edges: Vec<f64> = (0..bands + 2)
-        .map(|index| mel_to_hz(top * index as f64 / (bands + 1) as f64))
+        .map(|index| mel_to_hz(top * real(index) / real(bands + 1)))
         .collect();
-    let frequency = |bin: usize| bin as f64 * SAMPLE_RATE as f64 / N_FFT as f64;
+    let frequency = |bin: usize| real(bin) * real(SAMPLE_RATE) / real(N_FFT);
     (0..bands)
         .map(|band| {
             let (low, middle, high) = (edges[band], edges[band + 1], edges[band + 2]);
@@ -58,7 +59,7 @@ pub fn power_spectrogram(signal: &[f64]) -> Vec<Vec<f64>> {
     padded.extend_from_slice(signal);
     padded.extend(std::iter::repeat_n(0.0, half));
     let window: Vec<f64> = (0..N_FFT)
-        .map(|index| 0.5 - 0.5 * (std::f64::consts::TAU * index as f64 / N_FFT as f64).cos())
+        .map(|index| 0.5 - 0.5 * (std::f64::consts::TAU * real(index) / real(N_FFT)).cos())
         .collect();
     let fft: Arc<dyn realfft::RealToComplex<f64>> = RealFftPlanner::new().plan_fft_forward(N_FFT);
     let mut spectrum = vec![Complex::default(); half + 1];
